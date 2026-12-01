@@ -1560,7 +1560,10 @@ function modalEntrada(pre = {}) {
     <div class="campo"><label>Tipo</label><select name="Tipo" id="mTipo">${opts(TIPOS_ENTRADA, d0 ? 'Donación única' : a0 ? 'Apadrinamiento' : 'Aporte Círculo')}</select></div>
     <div class="campo"><label>Fecha del depósito</label><input type="date" name="Fecha" value="${fechaDef}" required></div>
     <div class="campo col2" id="bColab"><label>Colaborador</label><select name="ColaboradorID" id="mColab"><option value="">Selecciona…</option>
-      ${colabs.map(c => `<option value="${esc(c.ID)}" data-nombre="${esc(c.Nombre)}" ${c.ID === pre.colab ? 'selected' : ''}>${esc(c.Nombre)} · ${rd(c.Monto)}</option>`).join('')}</select></div>
+      ${colabs.map(c => `<option value="${esc(c.ID)}" data-nombre="${esc(c.Nombre)}" ${c.ID === pre.colab ? 'selected' : ''}>${esc(c.Nombre)} · ${rd(c.Monto)}</option>`).join('')}
+      <option value="OTRO">➕ Otro (no está en la lista)</option></select></div>
+    <div class="campo col2 oculto" id="bOtro"><label>Nombre de quien aporta</label><input name="OtroNombre" id="mOtro" maxlength="120" placeholder="Ej.: María Pérez">
+      <p class="ayuda">Para personas que aportan y no son colaboradores del Círculo. No aparece en Control de pagos ni recibe correo automático.</p></div>
     <div class="campo col2 oculto" id="bApad"><label>Padrino</label><select name="ApadrinamientoID" id="mApad"><option value="">Selecciona…</option>
       ${apads.map(a => `<option value="${esc(a.ID)}" ${a.ID === pre.apad ? 'selected' : ''}>${esc(a.Nombre)} · ${esc(a.Perrito)} · ${esc(a.Modalidad)} · ${rd(a.Monto)}</option>`).join('')}</select></div>
     <div class="campo col2" id="bMes"><label>Mes al que corresponde el aporte</label><input type="month" name="MesAporte" value="${pre.mes || E.mes}"></div>
@@ -1581,16 +1584,17 @@ function modalEntrada(pre = {}) {
   <div class="pie"><button type="button" class="btn btn-sec" onclick="cerrarModal()">Cancelar</button><button class="btn btn-prim"><i class="fa-solid fa-floppy-disk"></i> Guardar entrada</button></div></form>`);
   const ajustar = () => {
     const ap = $('mTipo').value === 'Aporte Círculo', ad = $('mTipo').value === 'Apadrinamiento', un = $('mTipo').value === 'Donación única', vinc = un && $('mDon').value !== '';
-    $('bColab').classList.toggle('oculto', !ap); $('bApad').classList.toggle('oculto', !ad); $('bMes').classList.toggle('oculto', !(ap || ad));
+    const otro = ap && $('mColab').value === 'OTRO';
+    $('bColab').classList.toggle('oculto', !ap); $('bOtro').classList.toggle('oculto', !otro); $('bApad').classList.toggle('oculto', !ad); $('bMes').classList.toggle('oculto', !(ap || ad));
     $('bDon').classList.toggle('oculto', !un || !donsPend.length);
     $('bDe').classList.toggle('oculto', ap || ad || vinc);
-    $('bGracias').classList.toggle('oculto', !(ap || ad || vinc));
+    $('bGracias').classList.toggle('oculto', !((ap && !otro) || ad || vinc));
     $('txtGracias').textContent = ap ? 'colaborador' : ad ? 'padrino' : 'donante';
   };
   $('mTipo').onchange = ajustar; ajustar();
   $('mDon').onchange = () => { const x = donsPend.find(v => v.ID === $('mDon').value); if (x) { $('mMonto').value = x.Monto; $('mMetodo').value = x.Metodo; } ajustar(); };
   $('mApad').onchange = () => { const a = apads.find(x => x.ID === $('mApad').value); if (a) { $('mMonto').value = a.Monto; $('mMetodo').value = a.Metodo; } };
-  $('mColab').onchange = () => { const c = E.datos.colaboradores.find(x => x.ID === $('mColab').value); if (c) { $('mMonto').value = c.Monto; $('mMetodo').value = c.Metodo; } };
+  $('mColab').onchange = () => { const c = E.datos.colaboradores.find(x => x.ID === $('mColab').value); if (c) { $('mMonto').value = c.Monto; $('mMetodo').value = c.Metodo; } ajustar(); if ($('mColab').value === 'OTRO') $('mOtro').focus(); };
   $('fM').onsubmit = e => enviarMovimiento(e, 'registrarEntrada', 'Entrada registrada');
 }
 
@@ -2121,8 +2125,11 @@ async function demoApi(action, d) {
       else D.colaboradores.push({ ...d, Monto: +d.Monto, ID: id('C'), FechaRegistro: D.hoy });
       return todo();
     case 'registrarEntrada': {
-      const c = d.Tipo === 'Aporte Círculo' ? D.colaboradores.find(x => x.ID === d.ColaboradorID) : null;
-      if (d.Tipo === 'Aporte Círculo' && !c) return { ok: false, error: 'Selecciona el colaborador.' };
+      const otro = d.Tipo === 'Aporte Círculo' && d.ColaboradorID === 'OTRO';
+      if (otro && String(d.OtroNombre || '').trim().length < 3) return { ok: false, error: 'Escribe el nombre de la persona que hizo el aporte.' };
+      if (otro) d.Colaborador = d.OtroNombre.trim();
+      const c = d.Tipo === 'Aporte Círculo' && !otro ? D.colaboradores.find(x => x.ID === d.ColaboradorID) : null;
+      if (d.Tipo === 'Aporte Círculo' && !c && !otro) return { ok: false, error: 'Selecciona el colaborador.' };
       const don = d.Tipo === 'Donación única' && d.DonacionID ? D.donaciones.find(x => x.ID === d.DonacionID) : null;
       const ap = d.Tipo === 'Apadrinamiento' ? D.apadrinamientos.find(x => x.ID === d.ApadrinamientoID) : null;
       if (d.Tipo === 'Apadrinamiento' && !ap) return { ok: false, error: 'Selecciona el apadrinamiento.' };
