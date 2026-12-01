@@ -1244,7 +1244,8 @@ function vPerritos() {
   <div class="panel">
     <h2>Catálogo de perritos <span style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn btn-nar" onclick="modalPerrito(null, 'adopcion')"><i class="fa-solid fa-house-chimney"></i> Perrito para adopción</button>
-      <button class="btn btn-prim" onclick="modalPerrito(null, 'padrinos')"><i class="fa-solid fa-shield-dog"></i> Perrito para padrinos</button></span></h2>
+      <button class="btn btn-prim" onclick="modalPerrito(null, 'padrinos')"><i class="fa-solid fa-shield-dog"></i> Perrito para padrinos</button>
+      <button class="btn btn-sec" onclick="copiarEnlace('https://jarabarescata.com/perritos', 'Enlace del catálogo copiado')" title="Copia jarabarescata.com/perritos para compartirlo"><i class="fa-solid fa-link"></i> Enlace para padrinos</button></span></h2>
     <div class="filtros">
       <input placeholder="Buscar por nombre o historia…" value="${esc(vPerritos.q || '')}" oninput="vPerritos.q=this.value;vPerritosLista()">
       <select onchange="vPerritos.cat=this.value;vPerritosLista()">${[['Todos', 'Todos los catálogos'], ['Padrinos', 'Apadrinamiento'], ['Adopcion', 'Adopciones']].map(([v, t]) => `<option value="${v}" ${v === (vPerritos.cat || 'Todos') ? 'selected' : ''}>${t}</option>`).join('')}</select>
@@ -1280,10 +1281,17 @@ function vPerritosLista() {
           <div class="pie-p">
             <button class="btn btn-sec btn-mini" onclick="modalFicha('${esc(p.ID)}')"><i class="fa-solid fa-eye"></i> Ver ficha</button>
             <button class="btn btn-sec btn-mini" onclick="modalPerrito('${esc(p.ID)}')"><i class="fa-solid fa-pen"></i> Editar</button>
+            ${enPadrinos(p) ? `<button class="btn btn-sec btn-mini" title="Copiar el enlace directo a la ficha de ${esc(p.Nombre)}" onclick="copiarEnlace('https://jarabarescata.com/perritos/?perrito=${encodeURIComponent(p.ID)}', 'Enlace de ${esc(p.Nombre)} copiado')"><i class="fa-solid fa-link"></i> Enlace</button>` : ''}
           </div>
         </div>
       </article>`).join('')}</div>`
     : `<div class="vacio"><i class="fa-solid fa-dog"></i>${todos.length ? 'No hay perritos con este filtro.' : 'Todavía no hay perritos. Toca <b>Agregar perrito</b> para empezar el catálogo.'}</div>`;
+}
+
+// Copia un enlace para compartir (WhatsApp, Instagram…). Si el navegador no deja copiar, lo muestra para copiarlo a mano.
+async function copiarEnlace(url, msg) {
+  try { await navigator.clipboard.writeText(url); toast(msg + ': ' + url.replace('https://', '')); }
+  catch (e) { prompt('Copia este enlace:', url); }
 }
 
 function modalPerrito(id, modo = 'padrinos') {
