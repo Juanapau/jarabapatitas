@@ -1698,9 +1698,10 @@ const notaActual = m => $('notaInf') ? $('notaInf').value.trim() : notaGuardada(
 async function guardarNotaSiCambio(silencioso = false) {
   const m = E.mes; if (!$('notaInf') || esConsulta()) return;
   const v = $('notaInf').value.trim();
-  if (v === notaGuardada(m).trim()) { if (!silencioso) toast('La nota no tiene cambios'); return; }
-  await accion('guardarNotaInforme', { mes: m, nota: v }, v ? 'Nota guardada' : 'Nota borrada');
+  if (v === notaGuardada(m).trim()) { if (!silencioso) toast('El mensaje no tiene cambios'); return; }
+  await accion('guardarNotaInforme', { mes: m, nota: v }, v ? 'Mensaje guardado' : 'Mensaje borrado');
   if (!silencioso) mostrar(E.vista);
+  else if ($('notaEstado')) $('notaEstado').innerHTML = v ? '<i class="fa-solid fa-check" style="color:var(--esmeralda)"></i> Mensaje guardado para ' + nombreMes(m) : '';
 }
 async function descargarInforme() {
   try { await guardarNotaSiCambio(true); } catch (err) { return toast(err.message); }
@@ -1715,13 +1716,13 @@ function vInformes() {
       <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-nar" onclick="descargarInforme()"><i class="fa-solid fa-file-arrow-down"></i> Descargar PDF</button>
       ${esConsulta() ? '' : `<button class="btn btn-prim" onclick="modalEnviarInforme()"><i class="fa-solid fa-paper-plane"></i> Enviar por correo</button>`}</span></h2>
     <p class="ayuda" style="margin-bottom:14px">Este informe es para compartir con los colaboradores. Muestra totales y en qué se invirtió el dinero; <b>no incluye nombres ni montos individuales de los donantes</b>.</p>
-    ${esConsulta() ? (nota ? `<div class="nota-inf"><b><i class="fa-solid fa-circle-info"></i> Nota aclaratoria</b><p>${esc(nota)}</p></div>` : '') : `
+    ${esConsulta() ? (nota ? `<div class="nota-inf"><b><i class="fa-solid fa-heart"></i> Mensaje para nuestros colaboradores</b><p>${esc(nota)}</p></div>` : '') : `
     <div class="nota-inf">
-      <label for="notaInf"><b><i class="fa-solid fa-pen-to-square"></i> Nota aclaratoria para los colaboradores</b> <span class="ayuda">(opcional · aparece en el PDF debajo del balance)</span></label>
+      <label for="notaInf"><b><i class="fa-solid fa-heart"></i> Mensaje para nuestros colaboradores</b> <span class="ayuda">(opcional · aparece en el PDF antes del balance)</span></label>
       <textarea id="notaInf" rows="3" maxlength="1500" placeholder="Ej.: El saldo al cierre incluye RD$ 5,000 reservados para la esterilización de Bella en enero. El donativo a Angelitos de cuatro patas fue para la cirugía de fémur de la perrita CC.">${esc(nota)}</textarea>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px">
-        <span class="ayuda">${nota ? '<i class="fa-solid fa-check" style="color:var(--esmeralda)"></i> Nota guardada para ' + nombreMes(m) : 'Se guarda sola al descargar o enviar el informe.'}</span>
-        <button class="btn btn-sec btn-mini" onclick="guardarNotaSiCambio().catch(err => toast(err.message))"><i class="fa-solid fa-floppy-disk"></i> Guardar nota</button></div>
+        <span class="ayuda" id="notaEstado">${nota ? '<i class="fa-solid fa-check" style="color:var(--esmeralda)"></i> Mensaje guardado para ' + nombreMes(m) + '. Saldrá en el PDF cada vez que lo generes.' : 'Se guarda solo al descargar o enviar el informe.'}</span>
+        <button class="btn btn-sec btn-mini" onclick="guardarNotaSiCambio().catch(err => toast(err.message))"><i class="fa-solid fa-floppy-disk"></i> Guardar mensaje</button></div>
     </div>`}
     <div class="rejilla2">
       <div><h3 style="color:var(--turquesa);margin-bottom:6px">Balance</h3>
@@ -1972,11 +1973,6 @@ function pdfInforme(soloDoc = false) {
     if (y > H - 40) { doc.addPage(); y = 20; }
   };
 
-  tabla('Balance del mes', ['Concepto', 'Monto'], [
-    ['Saldo al inicio del mes', money(d.b.saldoInicial)], ['(+) Entradas', money(d.b.entradas)],
-    ['(-) Salidas', money(d.b.salidas)], ['Saldo al cierre del mes', money(d.b.saldoFinal)]],
-    { cols: { 1: { halign: 'right' } }, didParseCell: c => { if (c.section === 'body' && c.row.index === 3) { c.cell.styles.fontStyle = 'bold'; c.cell.styles.fillColor = [229, 244, 236]; } } });
-
   const nota = notaActual(m);
   if (nota) {
     doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5);
@@ -1984,10 +1980,16 @@ function pdfInforme(soloDoc = false) {
     const alto = 10 + lineas.length * 5;
     if (y + alto > H - 24) { doc.addPage(); y = 20; }
     doc.setFillColor(255, 240, 220); doc.setDrawColor(...NAR); doc.roundedRect(14, y - 4, W - 28, alto, 3, 3, 'FD');
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(170, 95, 10); doc.text('Nota aclaratoria', 19, y + 2);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(170, 95, 10); doc.text('Mensaje para nuestros colaboradores', 19, y + 2);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(50, 60, 55); doc.text(lineas, 19, y + 8);
     y += alto + 8;
   }
+
+  tabla('Balance del mes', ['Concepto', 'Monto'], [
+    ['Saldo al inicio del mes', money(d.b.saldoInicial)], ['(+) Entradas', money(d.b.entradas)],
+    ['(-) Salidas', money(d.b.salidas)], ['Saldo al cierre del mes', money(d.b.saldoFinal)]],
+    { cols: { 1: { halign: 'right' } }, didParseCell: c => { if (c.section === 'body' && c.row.index === 3) { c.cell.styles.fontStyle = 'bold'; c.cell.styles.fillColor = [229, 244, 236]; } } });
+
 
   tabla('Entradas por tipo', ['Tipo', 'Cantidad', 'Total'],
     d.porTipo.length ? d.porTipo.map(r => [r[0], r[1], money(r[2])]).concat([['Total', d.porTipo.reduce((s, r) => s + r[1], 0), money(d.b.entradas)]]) : [['Sin entradas registradas', '', '']],
