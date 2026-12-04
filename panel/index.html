@@ -874,8 +874,8 @@ function modalCaso(id) {
       <div id="listaNec">${(nec.length ? nec : [{}]).map(filaNec).join('')}</div>
       <button type="button" class="btn btn-sec btn-mini" style="margin-top:6px" onclick="$('listaNec').insertAdjacentHTML('beforeend', filaNec());sumarNec()"><i class="fa-solid fa-plus"></i> Agregar otra cosa</button>
       <p class="ayuda" style="margin-top:6px">Marca <b>Cubierto</b> cuando ya esté pagado: se mostrará con un ✓.</p></div>
-    <div class="campo col2"><label>Meta (RD$)</label><input type="number" name="Meta" id="mMeta" min="0" step="1" value="${c.Meta && id ? esc(c.Meta) : ''}">
-      <p class="ayuda">Déjala vacía para que sea la suma de lo que necesita.</p></div>
+    <div class="campo col2"><label>Meta (RD$)</label><input type="number" name="Meta" id="mMeta" min="0" step="1" value="${id && Number(c.Meta) && Number(c.Meta) !== nec.reduce((t, n) => t + (Number(n.m) || 0), 0) ? esc(c.Meta) : ''}">
+      <p class="ayuda">Déjala <b>vacía</b> para que se calcule sola con la suma de lo que necesita (sube cuando agregas algo). Escribe un número solo si quieres una meta distinta.</p></div>
     ${foto(1, 'Foto principal', id ? 'Elige otra solo si quieres cambiarla.' : 'Obligatoria (salvo que elijas un perrito del catálogo).')}
     ${foto(2, 'Segunda foto (opcional)', 'Por ejemplo, la radiografía o la herida.')}
     ${foto(3, 'Tercera foto (opcional)', '')}
