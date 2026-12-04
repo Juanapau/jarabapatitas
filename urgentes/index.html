@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casos urgentes · JarabaRescata</title>
+<meta name="description" content="Perritos de Jarabacoa que necesitan ayuda urgente: cirugías, fracturas, tumores, sarna. Cada aporte se usa solo en su tratamiento.">
+<meta property="og:title" content="Casos urgentes · JarabaRescata">
+<meta property="og:description" content="Estos perritos necesitan una ayuda especial ahora. Cada aporte se usa solo en su tratamiento.">
+<meta name="robots" content="noindex">
+<script>
+  // Lleva a los casos urgentes del formulario; si viene ?caso=ID abre la ficha de ese perrito
+  (function () {
+    var caso = '';
+    try { caso = new URLSearchParams(location.search).get('caso') || ''; } catch (e) {}
+    location.replace('../suscripcion.html?tipo=urgentes' + (caso ? '&caso=' + encodeURIComponent(caso) : ''));
+  })();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=../suscripcion.html?tipo=urgentes"></noscript>
+</head>
+<body style="font-family:sans-serif;text-align:center;padding:40px;color:#1d3b30">
+  <p>Abriendo los casos urgentes… <a href="../suscripcion.html?tipo=urgentes" style="color:#16845B">Toca aquí si no se abre</a>.</p>
+</body>
+</html>
