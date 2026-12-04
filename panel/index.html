@@ -113,6 +113,7 @@ main{flex:1;margin-left:236px;padding:22px 26px 90px;min-width:0}
 .perro .datos{font-size:.82rem;color:var(--suave);font-weight:700}
 .perro .hist{font-size:.88rem;line-height:1.4;color:var(--tinta);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .perro .pie-p{margin-top:auto;display:flex;gap:6px;justify-content:space-between;align-items:center;padding-top:6px}
+.perro .pie-p>.btn:first-child{margin-right:auto}
 .subir-foto{display:flex;gap:12px;align-items:center}
 .subir-foto img{width:84px;height:84px;border-radius:12px;object-fit:cover;background:var(--gris-claro);flex-shrink:0;border:1px solid var(--borde)}
 .subir-foto .der{flex:1;min-width:0}
@@ -1438,8 +1439,8 @@ function vPerritosLista() {
           ${enPadrinos(p) ? htmlCobertura(p) : ''}
           <div class="pie-p">
             <button class="btn btn-sec btn-mini" onclick="modalFicha('${esc(p.ID)}')"><i class="fa-solid fa-eye"></i> Ver ficha</button>
-            <button class="btn btn-sec btn-mini" onclick="modalPerrito('${esc(p.ID)}')"><i class="fa-solid fa-pen"></i> Editar</button>
-            ${enPadrinos(p) ? `<button class="btn btn-sec btn-mini" title="Copiar el enlace directo a la ficha de ${esc(p.Nombre)}" onclick="copiarEnlace('https://jarabarescata.com/perritos/?perrito=${encodeURIComponent(p.ID)}', 'Enlace de ${esc(p.Nombre)} copiado')"><i class="fa-solid fa-link"></i> Enlace</button>` : ''}
+            <button class="btn btn-sec btn-mini" title="Editar a ${esc(p.Nombre)}" aria-label="Editar" onclick="modalPerrito('${esc(p.ID)}')"><i class="fa-solid fa-pen"></i></button>
+            ${enPadrinos(p) ? `<button class="btn btn-sec btn-mini" title="Copiar el enlace directo a la ficha de ${esc(p.Nombre)}" onclick="copiarEnlace('https://jarabarescata.com/perritos/?perrito=${encodeURIComponent(p.ID)}', 'Enlace de ${esc(p.Nombre)} copiado')"><i class="fa-solid fa-link"></i></button>` : ''}
           </div>
         </div>
       </article>`).join('')}</div>`
