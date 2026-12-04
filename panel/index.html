@@ -841,7 +841,8 @@ function filaAct(a = {}) {
 }
 function sumarNec() {
   const t = [...document.querySelectorAll('#listaNec .nm')].reduce((s, i) => s + (Number(i.value) || 0), 0);
-  if ($('mMeta')) $('mMeta').placeholder = 'Automática: ' + rd(t);
+  // Si la meta es automática, el campo muestra siempre la suma actualizada
+  if ($('mMeta') && !$('mMetaManual').checked) $('mMeta').value = t;
 }
 function modalCaso(id) {
   const c = id ? (E.datos.casos || []).find(x => x.ID === id) : { Tipo: 'Fractura', Estado: 'Activo', Sexo: '' };
@@ -874,8 +875,9 @@ function modalCaso(id) {
       <div id="listaNec">${(nec.length ? nec : [{}]).map(filaNec).join('')}</div>
       <button type="button" class="btn btn-sec btn-mini" style="margin-top:6px" onclick="$('listaNec').insertAdjacentHTML('beforeend', filaNec());sumarNec()"><i class="fa-solid fa-plus"></i> Agregar otra cosa</button>
       <p class="ayuda" style="margin-top:6px">Marca <b>Cubierto</b> cuando ya esté pagado: se mostrará con un ✓.</p></div>
-    <div class="campo col2"><label>Meta (RD$)</label><input type="number" name="Meta" id="mMeta" min="0" step="1" value="${id && Number(c.Meta) && Number(c.Meta) !== nec.reduce((t, n) => t + (Number(n.m) || 0), 0) ? esc(c.Meta) : ''}">
-      <p class="ayuda">Déjala <b>vacía</b> para que se calcule sola con la suma de lo que necesita (sube cuando agregas algo). Escribe un número solo si quieres una meta distinta.</p></div>
+    <div class="campo col2"><label>Meta (RD$)</label><input type="number" name="Meta" id="mMeta" min="0" step="1" value="${esc(c.Meta || '')}" readonly>
+      <label class="ayuda" style="display:flex;gap:6px;align-items:center;margin-top:6px;font-weight:700;cursor:pointer"><input type="checkbox" id="mMetaManual" style="width:auto" ${id && Number(c.Meta) > nec.reduce((t, n) => t + (Number(n.m) || 0), 0) ? 'checked' : ''}> Quiero escribir otra meta</label>
+      <p class="ayuda">Se calcula sola con la suma de lo que necesita y sube cada vez que agregas algo. Marca la casilla solo si quieres una meta distinta.</p></div>
     ${foto(1, 'Foto principal', id ? 'Elige otra solo si quieres cambiarla.' : 'Obligatoria (salvo que elijas un perrito del catálogo).')}
     ${foto(2, 'Segunda foto (opcional)', 'Por ejemplo, la radiografía o la herida.')}
     ${foto(3, 'Tercera foto (opcional)', '')}
@@ -892,7 +894,9 @@ function modalCaso(id) {
   <div class="pie"><button type="button" class="btn btn-sec" onclick="cerrarModal()">Cancelar</button><button class="btn btn-prim"><i class="fa-solid fa-floppy-disk"></i> Guardar</button></div></form>`);
   const contar = () => $('cuentaRes').textContent = '(' + $('mRes').value.length + '/220)';
   $('mRes').oninput = contar; contar();
-  $('listaNec').addEventListener('input', sumarNec); sumarNec();
+  const modoMeta = () => { const man = $('mMetaManual').checked; $('mMeta').readOnly = !man; $('mMeta').style.background = man ? '' : '#f3efe6'; sumarNec(); };
+  $('mMetaManual').onchange = modoMeta; modoMeta();
+  $('listaNec').addEventListener('input', sumarNec);
   const verLogro = () => $('bLogro').classList.toggle('oculto', $('mEstCaso').value !== 'Resuelto');
   $('mEstCaso').onchange = verLogro; verLogro();
   ['1', '2', '3'].forEach(n => $('mFoto' + n).onchange = e => { const f = e.target.files[0]; if (f) $('prev' + n).src = URL.createObjectURL(f); });
@@ -908,6 +912,7 @@ function modalCaso(id) {
   $('fM').onsubmit = async e => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.target)); if (id) d.ID = id;
+    if (!$('mMetaManual').checked) d.Meta = '';
     d.Necesidades = [...document.querySelectorAll('#listaNec .fila-nec')].map(f => ({ d: f.querySelector('.nd').value.trim(), m: Number(f.querySelector('.nm').value) || 0, p: f.querySelector('.np').checked })).filter(n => n.d);
     d.Actualizaciones = [...document.querySelectorAll('#listaAct .fila-act')].map(f => ({ f: f.querySelector('.af').value, t: f.querySelector('.at').value.trim() })).filter(a => a.t);
     ['quitarFoto2', 'quitarFoto3'].forEach(k => { if (d[k]) d[k] = true; });
