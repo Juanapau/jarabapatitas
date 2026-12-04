@@ -117,6 +117,7 @@
   .cat-adop .adoptar{margin-top:auto}
   .cat-adop .vid{margin-bottom:14px}
   @media (min-width:700px){
+    body.ancho .cat-urg{grid-template-columns:repeat(3,1fr);max-width:1100px;margin:0 auto}
     body.ancho .cat.cat-adop{grid-template-columns:repeat(2,1fr);grid-auto-rows:1fr;align-items:stretch;max-width:1000px;margin:0 auto}
   }
   .cat-adop .foto{cursor:default}
@@ -139,6 +140,45 @@
   .hogar-item small{color:var(--suave);font-weight:700;font-size:.8rem;text-transform:capitalize}
   @media (max-width:480px){.hogar-grid{gap:10px}.hogar-item{width:calc((100% - 20px) / 3)}.hogar-sello{font-size:.58rem;padding:2px 6px}.hogar-item b{font-size:.95rem}}
   .nota-ig{font-size:.76rem;color:var(--suave);text-align:center;margin-top:6px}
+  /* ---------- Casos urgentes ---------- */
+  .opcion.urgente{border-color:#D2452F;background:#fdebe7}
+  .opcion.urgente .ico{background:#D2452F}
+  .opcion.urgente b{color:#a8321f}
+  .latido{animation:latido 1.6s ease-in-out infinite}
+  @keyframes latido{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+  .aviso-urg{background:#fff;border-left:5px solid #D2452F;border-radius:12px;padding:10px 14px;color:var(--suave);font-size:.92rem;margin:0 auto 16px;max-width:860px}
+  .cat-urg{display:grid;gap:16px}
+  .cu{border:1px solid var(--borde);border-radius:20px;overflow:hidden;background:#fff;display:flex;flex-direction:column;box-shadow:0 8px 20px rgba(29,59,48,.06)}
+  .cu .foto{position:relative;aspect-ratio:4/3;background:#fdebe7;overflow:hidden;cursor:pointer}
+  .cu .foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+  .sello-urg{position:absolute;top:10px;left:10px;background:#D2452F;color:#fff;font-size:.74rem;font-weight:800;border-radius:20px;padding:3px 10px;display:inline-flex;gap:5px;align-items:center}
+  .cu .hace{position:absolute;bottom:10px;right:10px;background:rgba(29,59,48,.82);color:#fff;font-size:.72rem;font-weight:800;border-radius:20px;padding:2px 10px}
+  .cu .cuerpo{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .tipo-urg{display:inline-flex;align-items:center;gap:5px;background:#fff;color:#a8321f;border:1.5px solid #f3c2b8;border-radius:20px;padding:2px 10px;font-size:.76rem;font-weight:800;align-self:flex-start}
+  .cu h3{font-family:'Baloo 2',sans-serif;font-size:1.45rem;line-height:1.1;color:var(--tinta)}
+  .cu .res{color:var(--suave);font-size:.92rem;flex:1}
+  .barra-urg{height:12px;border-radius:20px;background:#f0e6d6;overflow:hidden}
+  .barra-urg i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,var(--naranja),#D2452F);min-width:4px}
+  .meta-urg{display:flex;justify-content:space-between;gap:8px;font-size:.84rem;font-weight:700;color:var(--suave);margin-top:5px}
+  .meta-urg b{color:var(--tinta)}
+  .boton.rojo{background:#D2452F;box-shadow:0 6px 0 #a8321f;font-size:1.08rem;padding:12px}
+  .boton.rojo:active{box-shadow:0 2px 0 #a8321f}
+  .sub-urg{font-family:'Baloo 2',sans-serif;color:#a8321f;font-size:1.25rem;margin:16px 0 8px;display:flex;gap:8px;align-items:center;line-height:1.1}
+  .lista-nec{list-style:none;display:grid;gap:6px;margin:0}
+  .lista-nec li{display:flex;gap:10px;align-items:center;background:#fffdf8;border:1px solid var(--borde);border-radius:12px;padding:8px 10px;font-weight:700;font-size:.92rem}
+  .lista-nec li i{color:#D2452F;width:18px;text-align:center}
+  .lista-nec li span{margin-left:auto;color:var(--suave);font-weight:800;white-space:nowrap}
+  .lista-nec li.hecho{opacity:.7}
+  .lista-nec li.hecho i{color:var(--esmeralda)}
+  .act-urg{border-left:3px solid var(--turquesa);padding:2px 0 2px 12px;margin-bottom:8px;font-size:.92rem;white-space:pre-line}
+  .act-urg b{color:var(--turquesa);font-size:.8rem;display:block}
+  .banner-caso{display:flex;gap:12px;align-items:center;background:#fdebe7;border:2px solid #f3c2b8;border-radius:16px;padding:10px;margin-bottom:16px}
+  .banner-caso img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;background:#fff}
+  .banner-caso b{display:block;font-family:'Baloo 2',sans-serif;font-size:1.15rem;color:#a8321f;line-height:1.1}
+  .banner-caso small{color:var(--suave);font-weight:700}
+  .logrado .hogar-sello{background:#D2452F}
+  .vacio-urg{text-align:center;background:#fff;border-radius:18px;padding:22px 16px;color:var(--suave);border:1px dashed var(--borde)}
+  .vacio-urg i{font-size:2rem;color:var(--esmeralda);display:block;margin-bottom:6px}
   /* ---------- Catálogo para apadrinar ---------- */
   .cargando{text-align:center;color:var(--suave);padding:30px 0;font-weight:700}
   .cat{display:grid;gap:14px}
@@ -287,12 +327,23 @@
           <span><b>Adopta un perrito</b><small>Conoce a los perritos que buscan un hogar para siempre.</small></span>
           <i class="fa-solid fa-chevron-right flecha"></i>
         </button>
+        <button type="button" class="opcion urgente" onclick="mostrarVista('urgentes')">
+          <span class="ico"><i class="fa-solid fa-heart-pulse latido"></i></span>
+          <span><b>Casos urgentes</b><small>Perritos que necesitan ayuda especial ahora: cirugías, fracturas, tumores, sarna…</small></span>
+          <i class="fa-solid fa-chevron-right flecha"></i>
+        </button>
         <button type="button" class="opcion voluntario" onclick="mostrarVista('voluntario')">
           <span class="ico"><i class="fa-solid fa-hands-holding-circle"></i></span>
           <span><b>Hazte voluntario/a</b><small>Ayuda con tu tiempo: alimentar, medicar, trasladar o dar hogar temporal.</small></span>
           <i class="fa-solid fa-chevron-right flecha"></i>
         </button>
       </div>
+    </section>
+
+    <section id="vUrgentes" style="display:none">
+      <button type="button" class="volver" onclick="volverInicio()"><i class="fa-solid fa-arrow-left"></i> Volver</button>
+      <div class="aviso-urg"><i class="fa-solid fa-circle-info" style="color:#D2452F"></i> Todo lo que aportes para un caso se usa <b>solo en ese perrito</b>. Publicamos las facturas y su evolución en Instagram.</div>
+      <div id="listaUrg"><p class="cargando"><i class="fa-solid fa-paw fa-bounce"></i><br>Cargando casos…</p></div>
     </section>
 
     <section id="vAdoptar" style="display:none">
@@ -533,6 +584,7 @@
 
     <form id="formUnica" novalidate style="display:none">
       <button type="button" class="volver" onclick="volverInicio()"><i class="fa-solid fa-arrow-left"></i> Volver</button>
+      <div class="banner-caso" id="bannerCaso" style="display:none"></div>
 
       <label class="check"><input type="checkbox" id="anonimoU"> <span><i class="fa-solid fa-user-secret" style="color:var(--turquesa)"></i> Prefiero que mi donación sea anónima</span></label>
 
@@ -655,12 +707,15 @@ const TEXTOS = {
   unica:    ['Haz una <span>donación única</span>', 'Un solo aporte, cuando quieras. Tu donación se usa para alimentar, vacunar, esterilizar y atender a los perritos de la calle.'],
   apadrinar:['Apadrina un <span>perrito</span>', 'Elige a un perrito y cúbrele el alimento, la atención veterinaria o ambos, cada mes. Te contaremos cómo va en nuestras redes.'],
   adoptar:  ['Adopta un <span>perrito</span>', 'Estos perritos buscan un hogar para siempre. Escríbenos por WhatsApp o Instagram para conocerles.'],
+  urgentes: ['Casos <span style="color:#D2452F">urgentes</span>', 'Estos perritos necesitan una ayuda especial ahora. Cada aporte, por pequeño que sea, los acerca a su recuperación.'],
   voluntario:['Hazte <span style="color:#164B59">voluntario/a</span>', 'Cuéntanos un poco de ti y en qué te gustaría ayudar. Te contactaremos para conocernos y coordinar.']
 };
 // Si la persona llegó desde la página pública (jarabarescata.com), "Volver" la regresa allí;
 // si no, la regresa a los botones de elección de este formulario.
 const DESDE_WEB = (() => { try { return new URLSearchParams(location.search).get('desde') === 'web'; } catch (e) { return false; } })();
 function volverInicio() {
+  // Si estaba aportando para un caso urgente, "Volver" regresa a los casos
+  if (CASO_SEL && $('formUnica').style.display !== 'none') { mostrarVista('urgentes'); return; }
   if (DESDE_WEB) location.href = './';
   else mostrarVista('eleccion');
 }
@@ -672,13 +727,16 @@ function mostrarVista(v) {
   $('formUnica').style.display = v === 'unica' ? 'block' : 'none';
   $('vApadrinar').style.display = v === 'apadrinar' ? 'block' : 'none';
   $('vAdoptar').style.display = v === 'adoptar' ? 'block' : 'none';
+  $('vUrgentes').style.display = v === 'urgentes' ? 'block' : 'none';
+  if (v !== 'unica') { CASO_SEL = null; $('bannerCaso').style.display = 'none'; }
   $('formVol').style.display = v === 'voluntario' ? 'block' : 'none'; $('exitoVol').style.display = 'none';
   $('formApad').style.display = 'none'; $('formAdop').style.display = 'none'; $('exitoAdop').style.display = 'none';
-  document.body.classList.toggle('ancho', v === 'apadrinar' || v === 'adoptar');
+  document.body.classList.toggle('ancho', v === 'apadrinar' || v === 'adoptar' || v === 'urgentes');
+  if (v === 'urgentes') cargarUrgentes();
   if (v === 'apadrinar') cargarCatalogo();
   if (v === 'adoptar') cargarAdopciones();
   $('titulo').innerHTML = TEXTOS[v][0]; $('intro').textContent = TEXTOS[v][1];
-  try { const u = new URL(location.href); if (v === 'eleccion') u.searchParams.delete('tipo'); else u.searchParams.set('tipo', v); if (v !== 'apadrinar' && v !== 'adoptar') u.searchParams.delete('perrito'); history.replaceState(null, '', u); } catch (e) {}
+  try { const u = new URL(location.href); if (v === 'eleccion') u.searchParams.delete('tipo'); else u.searchParams.set('tipo', v); if (v !== 'urgentes') u.searchParams.delete('caso'); if (v !== 'apadrinar' && v !== 'adoptar') u.searchParams.delete('perrito'); history.replaceState(null, '', u); } catch (e) {}
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -1113,7 +1171,8 @@ $('formUnica').addEventListener('submit', async e => {
     nombre: anonimo ? '' : $('nombreU').value.trim().replace(/\s+/g, ' '),
     correo: $('correoU').value.trim().toLowerCase(),
     monto: montoU === 'otra' ? Number($('montoOtraU').value) : Number(montoU),
-    metodo: $('metodoU').value, punto: puntoDe('pUnica')
+    metodo: $('metodoU').value, punto: puntoDe('pUnica'),
+    casoID: CASO_SEL ? CASO_SEL.ID : ''
   };
   if (!anonimo && d.nombre.split(' ').length < 2) return mostrarError('Escribe tu nombre completo (nombre y apellido), o marca la opción de donación anónima.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.correo)) return mostrarError('Revisa tu correo electrónico.');
@@ -1134,7 +1193,7 @@ $('formUnica').addEventListener('submit', async e => {
       await new Promise(ok => setTimeout(ok, 700));
       r = { ok: true, deposito: depDemo(d) };
     }
-    if (!r.ok) throw new Error(r.error || 'No se pudo registrar la donación.');
+    if (!r.ok) { if (r.recargar) CU.casos = null; throw new Error(r.error || 'No se pudo registrar la donación.'); }
     mostrarExito(d, r.deposito, 'unica');
   } catch (err) {
     mostrarError(err.message === 'Failed to fetch' ? 'No hay conexión. Inténtalo de nuevo.' : err.message);
@@ -1186,7 +1245,7 @@ $('formulario').addEventListener('submit', async e => {
 });
 
 function mostrarExito(d, dep, tipo = 'mensual'){
-  ['eleccion', 'formulario', 'formUnica', 'vApadrinar', 'vAdoptar', 'formApad', 'formAdop', 'formVol'].forEach(id => $(id).style.display = 'none');
+  ['eleccion', 'formulario', 'formUnica', 'vApadrinar', 'vAdoptar', 'vUrgentes', 'formApad', 'formAdop', 'formVol'].forEach(id => $(id).style.display = 'none');
   document.body.classList.remove('ancho');
   const primer = (d.nombre || '').split(' ')[0];
   $('exTitulo').textContent = primer ? '¡Gracias, ' + primer + '!' : '¡Gracias por tu donación!';
@@ -1198,6 +1257,12 @@ function mostrarExito(d, dep, tipo = 'mensual'){
     $('exTexto').textContent = 'Ahora eres padrino o madrina de ' + elegido.perrito.Nombre + '. 🐶 Te contaremos cómo va en nuestras redes y por correo.';
     $('exL1').textContent = 'Aporte mensual';
     $('exL2').textContent = 'Tu ahijado'; $('exDia').textContent = elegido.perrito.Nombre;
+  } else if (tipo === 'unica' && CASO_SEL) {
+    $('titulo').innerHTML = TEXTOS.urgentes[0];
+    $('exIcono').style.display = 'none';
+    $('exFoto').src = fotoUrl(CASO_SEL.Foto1, 300); $('exFoto').style.display = 'block';
+    $('exTexto').textContent = 'Tu aporte para ' + CASO_SEL.Nombre + ' hará la diferencia. Se usará solo en su tratamiento y te escribiremos cuando recibamos tu depósito. ❤️';
+    $('exL2').textContent = 'Para'; $('exDia').textContent = CASO_SEL.Nombre + ' (caso urgente)';
   } else if (tipo === 'unica') {
     $('titulo').innerHTML = TEXTOS.unica[0];
     $('exTexto').textContent = 'Tu donación hará la diferencia. Cuando recibamos tu depósito te enviaremos un correo de agradecimiento.';
@@ -1293,9 +1358,136 @@ $('formVol').addEventListener('submit', async e => {
   }
 });
 
+// ---------- Casos urgentes ----------
+let CASO_SEL = null;
+const CU = { casos: null, resueltos: [], whatsapp: '' };
+const ICONO_CASO = { 'Esterilización': 'fa-scissors', 'Castración': 'fa-scissors', 'Cirugía': 'fa-syringe', 'Fractura': 'fa-bone', 'Tumor': 'fa-disease',
+  'Sarna': 'fa-bacteria', 'Enfermedad': 'fa-virus', 'Herida': 'fa-band-aid', 'Otro': 'fa-kit-medical' };
+const pct = c => c.Meta > 0 ? Math.min(100, Math.round(c.recaudado / c.Meta * 100)) : 0;
+function haceCuanto(f) {
+  const m = String(f || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return '';
+  const d = Math.floor((Date.now() - new Date(+m[1], +m[2] - 1, +m[3]).getTime()) / 86400000);
+  return d <= 0 ? 'Publicado hoy' : d === 1 ? 'Publicado ayer' : d < 7 ? 'Publicado hace ' + d + ' días' : d < 14 ? 'Publicado hace 1 semana' : d < 60 ? 'Publicado hace ' + Math.floor(d / 7) + ' semanas' : '';
+}
+async function cargarUrgentes(forzar) {
+  if (CU.casos && !forzar) return pintarUrgentes();
+  $('listaUrg').innerHTML = '<p class="cargando"><i class="fa-solid fa-paw fa-bounce"></i><br>Cargando casos…</p>';
+  try {
+    let r;
+    if (API_URL) { const resp = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'casosUrgentes' }) }); r = await resp.json(); }
+    else r = urgentesDemo();
+    if (!r.ok) throw new Error(r.error || 'No se pudieron cargar los casos.');
+    CU.casos = r.casos || []; CU.resueltos = r.resueltos || []; CU.whatsapp = String(r.whatsapp || '').replace(/\D/g, '');
+    pintarUrgentes();
+    let cid = ''; try { cid = new URLSearchParams(location.search).get('caso'); } catch (e) {}
+    if (cid && CU.casos.some(c => c.ID === cid)) fichaCaso(cid);
+  } catch (err) {
+    $('listaUrg').innerHTML = '<div class="vacio-urg"><i class="fa-solid fa-wifi"></i>No pudimos cargar los casos. <a href="#" onclick="cargarUrgentes(true);return false" style="color:var(--esmeralda);font-weight:800">Intentar de nuevo</a></div>';
+  }
+}
+function pintarUrgentes() {
+  const l = CU.casos || [];
+  $('listaUrg').innerHTML = (l.length ? `<div class="cat-urg">${l.map(c => {
+    const p = pct(c), hace = haceCuanto(c.FechaRegistro);
+    return `<article class="cu">
+      <div class="foto" onclick="fichaCaso('${esc(c.ID)}')"><img src="${fotoUrl(c.Foto1, 700)}" alt="${esc(c.Nombre)}" loading="lazy" onerror="this.src=SIN_FOTO">
+        <span class="sello-urg"><i class="fa-solid fa-heart-pulse"></i> URGENTE</span>${hace ? `<span class="hace">${hace}</span>` : ''}</div>
+      <div class="cuerpo">
+        <span class="tipo-urg"><i class="fa-solid ${ICONO_CASO[c.Tipo] || 'fa-kit-medical'}"></i> ${esc(c.Tipo)}</span>
+        <h3>${esc(c.Nombre)}</h3>
+        <p class="res">${esc(c.Resumen)}</p>
+        ${c.Meta > 0 ? `<div><div class="barra-urg"><i style="width:${p}%"></i></div><div class="meta-urg"><span><b>${rd(c.recaudado)}</b> de ${rd(c.Meta)}</span><span>${p} %</span></div></div>` : ''}
+        <button type="button" class="boton rojo" onclick="fichaCaso('${esc(c.ID)}')"><i class="fa-solid fa-hand-holding-medical"></i> Ayudar a ${esc(c.Nombre)}</button>
+      </div>
+    </article>`; }).join('')}</div>`
+    : `<div class="vacio-urg"><i class="fa-solid fa-circle-check"></i><b>¡Hoy no tenemos casos urgentes abiertos!</b><br>Gracias a personas como tú. Si quieres ayudar, puedes unirte al Círculo de Patitas o apadrinar a un perrito.</div>`)
+    + htmlLogrados();
+}
+// "¡Lo logramos gracias a ti!": casos resueltos (solo foto, nombre y lo que se logró)
+function htmlLogrados() {
+  const l = CU.resueltos || []; if (!l.length) return '';
+  const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const cuando = f => { const m = String(f || '').match(/^(\d{4})-(\d{2})/); return m ? MES[+m[2] - 1] + ' ' + m[1] : ''; };
+  return `<section class="hogar logrado">
+    <h2><i class="fa-solid fa-circle-check" style="color:#D2452F"></i> ¡Lo logramos gracias a ti!</h2>
+    <p class="hogar-sub">${l.length === 1 ? 'Este perrito salió adelante' : 'Estos ' + l.length + ' perritos salieron adelante'} gracias a quienes aportaron para su caso. ❤️</p>
+    <div class="hogar-grid">${l.map(c => `
+      <figure class="hogar-item">
+        <div class="hogar-foto"><img src="${fotoUrl(c.Foto1, 400)}" alt="${esc(c.Nombre)}" loading="lazy" onerror="this.src=SIN_FOTO"><span class="hogar-sello"><i class="fa-solid fa-heart"></i> ¡Lo logró!</span></div>
+        <figcaption><b>${esc(c.Nombre)}</b><small style="text-transform:none;display:block">${esc(c.Logro)}</small>${cuando(c.FechaResuelto) ? `<small>${cuando(c.FechaResuelto)}</small>` : ''}</figcaption>
+      </figure>`).join('')}</div>
+  </section>`;
+}
+function fichaCaso(id) {
+  const c = (CU.casos || []).find(x => x.ID === id); if (!c) return;
+  const fotos = [c.Foto1, c.Foto2, c.Foto3].filter(Boolean), p = pct(c);
+  const fecha = f => { const m = String(f || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? +m[3] + ' ' + ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sep.', 'oct.', 'nov.', 'dic.'][+m[2] - 1] : ''; };
+  const msg = encodeURIComponent('Hola JarabaRescata, quiero ayudar con el caso de ' + c.Nombre + '.');
+  $('hoja').innerHTML = `
+    <button type="button" class="cerrar-hoja" onclick="cerrarFicha()" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+    <div class="lado-fotos">
+      <div class="galeria" id="galeria">${fotos.map(f => `<img src="${fotoUrl(f, 900)}" alt="${esc(c.Nombre)}" onerror="this.src=SIN_FOTO">`).join('')}</div>
+      ${fotos.length > 1 ? `<div class="puntos" id="puntos">${fotos.map((f, i) => `<span class="${i ? '' : 'act'}"></span>`).join('')}</div>` : ''}
+    </div>
+    <div class="contenido">
+      <h2 style="color:var(--tinta)">${esc(c.Nombre)} <span class="sello-urg" style="position:static;vertical-align:middle"><i class="fa-solid fa-heart-pulse"></i> URGENTE</span></h2>
+      <div class="ayuda" style="font-weight:700;margin-top:4px"><span class="tipo-urg"><i class="fa-solid ${ICONO_CASO[c.Tipo] || 'fa-kit-medical'}"></i> ${esc(c.Tipo)}</span>
+        ${c.Sexo ? ` · <i class="fa-solid ${c.Sexo === 'Hembra' ? 'fa-venus' : 'fa-mars'}"></i> ${esc(c.Sexo)}` : ''}${c.Edad ? ' · ' + esc(c.Edad) : ''}</div>
+      ${c.Ubicacion ? `<div class="ubic" style="margin-top:8px"><i class="fa-solid fa-location-dot"></i> ${esc(c.Ubicacion)}</div>` : ''}
+      <div class="sub-urg"><i class="fa-solid fa-triangle-exclamation"></i> ¿Qué le pasó?</div>
+      <div class="historia" style="margin-top:0">${formatoHistoria(c.Historia)}</div>
+      <div class="sub-urg"><i class="fa-solid fa-kit-medical"></i> ¿Qué necesita?</div>
+      <ul class="lista-nec">${(c.Necesidades || []).map(n => `<li class="${n.p ? 'hecho' : ''}"><i class="fa-solid ${n.p ? 'fa-circle-check' : 'fa-circle-exclamation'}"></i> ${esc(n.d)}${n.p ? ' <small style="color:var(--esmeralda)">(ya cubierto)</small>' : ''} <span>${n.m ? rd(n.m) : ''}</span></li>`).join('')}</ul>
+      ${c.Meta > 0 ? `<div style="margin-top:12px"><div class="barra-urg"><i style="width:${p}%"></i></div><div class="meta-urg"><span><b>${rd(c.recaudado)}</b> recaudados</span><span>Meta: ${rd(c.Meta)}</span></div></div>` : ''}
+      ${c.personas ? `<p class="ayuda" style="margin-top:4px">${c.personas === 1 ? '1 persona ya ayudó' : c.personas + ' personas ya ayudaron'} a ${esc(c.Nombre)} ❤️</p>` : ''}
+      ${(c.Actualizaciones || []).length ? `<div class="sub-urg"><i class="fa-solid fa-clock-rotate-left"></i> Actualizaciones</div>
+        ${c.Actualizaciones.slice().reverse().map(a => `<div class="act-urg"><b>${fecha(a.f)}</b>${esc(a.t)}</div>`).join('')}` : ''}
+      <button type="button" class="boton rojo" style="margin-top:16px" onclick="aportarCaso('${esc(c.ID)}')"><i class="fa-solid fa-hand-holding-medical"></i> Aportar para ${esc(c.Nombre)}</button>
+      ${CU.whatsapp ? `<p class="nota-ig" style="margin-top:10px"><a href="https://wa.me/${CU.whatsapp}?text=${msg}" target="_blank" rel="noopener" style="color:var(--esmeralda);font-weight:800"><i class="fa-brands fa-whatsapp"></i> ¿Quieres ayudar de otra forma (transporte, hogar temporal)? Escríbenos</a></p>` : ''}
+    </div>`;
+  $('capa').style.display = 'flex'; document.body.style.overflow = 'hidden'; $('hoja').scrollTop = 0;
+  activarGaleria();
+  try { const u = new URL(location.href); u.searchParams.set('caso', c.ID); history.replaceState(null, '', u); } catch (e) {}
+}
+function aportarCaso(id) {
+  const c = (CU.casos || []).find(x => x.ID === id); if (!c) return;
+  cerrarFicha();
+  mostrarVista('unica');
+  CASO_SEL = c;
+  $('bannerCaso').innerHTML = `<img src="${fotoUrl(c.Foto1, 200)}" alt="" onerror="this.src=SIN_FOTO"><div><b>Tu aporte es para ${esc(c.Nombre)}</b><small>Caso urgente · ${esc(c.Tipo)}. Se usará solo en su tratamiento.</small></div>`;
+  $('bannerCaso').style.display = 'flex';
+  $('titulo').innerHTML = 'Ayuda a <span style="color:#D2452F">' + esc(c.Nombre) + '</span>';
+  $('intro').textContent = 'Elige cuánto quieres aportar para su caso urgente. Te enviaremos los datos para depositar.';
+}
+function urgentesDemo() {
+  const f = (c1, e) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="${c1}"/><text x="200" y="185" font-size="110" text-anchor="middle">${e}</text></svg>`);
+  const hoy = new Date(), hace = d => { const x = new Date(hoy - d * 86400000); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  return { ok: true, whatsapp: '18297163378', casos: [
+    { ID: 'CU-1', FechaRegistro: hace(3), Nombre: 'Canela', Sexo: 'Hembra', Edad: '2 años', Ubicacion: 'Pinar Dorado, Jarabacoa', Tipo: 'Fractura',
+      Resumen: 'La atropellaron frente al parque. Tiene la pata trasera fracturada y necesita cirugía de fémur.',
+      Historia: 'El sábado la atropelló un carro frente al parque. La llevamos a la veterinaria: tiene el **fémur fracturado**. Está estable, pero necesita cirugía esta semana para no perder la pata.',
+      Necesidades: [{ d: 'Consulta y radiografías', m: 2500, p: true }, { d: 'Cirugía de fémur con placa', m: 10000 }, { d: 'Medicamentos y antibióticos', m: 1500 }, { d: 'Hospitalización (3 días)', m: 1000 }],
+      Meta: 15000, recaudado: 6500, personas: 9, Foto1: f('#F39A35', '🐕'), Foto2: f('#25A9A0', '🐾'), Foto3: '',
+      Actualizaciones: [{ f: hace(2), t: 'Le hicieron radiografías. Confirmada la fractura.' }, { f: hace(1), t: 'Ya come sola y está más tranquila. La cirugía es el viernes.' }] },
+    { ID: 'CU-2', FechaRegistro: hace(8), Nombre: 'Toby', Sexo: 'Macho', Edad: '3 años', Ubicacion: 'El Carmen', Tipo: 'Sarna',
+      Resumen: 'Sarna avanzada en casi todo el cuerpo. Necesita baños medicados e inyecciones por 6 semanas.',
+      Historia: 'Lo encontramos con sarna en casi todo el cuerpo. Ya empezó el tratamiento y su piel mejora.',
+      Necesidades: [{ d: 'Inyecciones (6 semanas)', m: 3600 }, { d: 'Baños medicados', m: 2400 }], Meta: 6000, recaudado: 4300, personas: 6,
+      Foto1: f('#9fd8d2', '🦮'), Foto2: '', Foto3: '', Actualizaciones: [] },
+    { ID: 'CU-3', FechaRegistro: hace(0), Nombre: 'Luna', Sexo: 'Hembra', Edad: '4 años', Ubicacion: 'Jarabacoa centro', Tipo: 'Esterilización',
+      Resumen: 'Ha tenido varias camadas en la calle. Necesita esterilización urgente antes de su próximo celo.',
+      Historia: 'Luna ha sido mamá muchas veces en la calle. Queremos esterilizarla cuanto antes.',
+      Necesidades: [{ d: 'Esterilización', m: 3000 }, { d: 'Medicamentos', m: 1000 }], Meta: 4000, recaudado: 600, personas: 1,
+      Foto1: f('#16845B', '🐶'), Foto2: '', Foto3: '', Actualizaciones: [] }
+  ], resueltos: [
+    { ID: 'CU-0', Nombre: 'Max', Sexo: 'Macho', Foto1: f('#F39A35', '🐶'), Logro: 'Tumor extirpado', FechaResuelto: '2026-11-20' },
+    { ID: 'CU-9', Nombre: 'Nala', Sexo: 'Hembra', Foto1: f('#25A9A0', '🐕'), Logro: 'Esterilizada', FechaResuelto: '2026-10-12' }
+  ] };
+}
+
 // Enlaces directos: ?tipo=mensual, ?tipo=unica, ?tipo=apadrinar, ?tipo=adoptar, ?tipo=voluntario y ?tipo=apadrinar&perrito=ID
 // (va al final para que todo lo anterior ya esté cargado)
-(() => { let t = ''; try { t = new URLSearchParams(location.search).get('tipo'); } catch (e) {} if (['mensual', 'unica', 'apadrinar', 'adoptar', 'voluntario'].indexOf(t) >= 0) mostrarVista(t); })();
+(() => { let t = ''; try { t = new URLSearchParams(location.search).get('tipo'); } catch (e) {} if (['mensual', 'unica', 'apadrinar', 'adoptar', 'voluntario', 'urgentes'].indexOf(t) >= 0) mostrarVista(t); })();
 </script>
 <div class="priv-capa" id="privCapa" role="dialog" aria-modal="true" aria-label="Política de privacidad">
   <div class="priv-caja">
