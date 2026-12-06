@@ -134,6 +134,12 @@ main{flex:1;margin-left:236px;padding:22px 26px 90px;min-width:0}
 .cob span{display:flex;gap:6px;align-items:center}
 .cob .libre{color:#b26a12}.cob .ok{color:var(--esmeralda)}
 .mini-perro{display:flex;gap:10px;align-items:center}
+.banda-auto{display:flex;gap:12px;align-items:center;border:1.5px dashed var(--borde);border-radius:14px;padding:10px 14px;margin-bottom:14px;background:#fffdf8}
+.banda-auto>i{font-size:1.3rem;color:var(--suave);width:26px;text-align:center}
+.banda-auto.on{border:1.5px solid #bfe3d3;background:#eef8f3}
+.banda-auto.on>i{color:var(--esmeralda)}
+.banda-auto div{flex:1}
+.banda-auto b{display:block;font-size:.92rem}
 .barra-caso{height:10px;border-radius:10px;background:#f0e6d6;overflow:hidden;margin-bottom:4px}
 .barra-caso i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--naranja),#D2452F);min-width:3px}
 .fila-nec{display:grid;grid-template-columns:1fr 100px auto auto;gap:6px;align-items:center;margin-bottom:6px}
@@ -1545,6 +1551,7 @@ function vPagos() {
         ${['Todos', 'Atrasado', 'Pendiente', 'Parcial', 'Pagado', 'Pausado'].map(f => `<option ${f === filtro ? 'selected' : ''}>${f}</option>`).join('')}
       </select></span></h2>
     ${avisoRemitente()}
+    <div id="bandaAuto">${htmlRecordatoriosAuto()}</div>
     ${lista.length ? `<div class="tabla-cont"><table><thead><tr><th>Aportante</th><th>Compromiso</th><th>Fecha límite</th><th>Método</th><th>Estado</th><th class="monto">Recibido</th><th></th></tr></thead><tbody>
     ${lista.map(x => `<tr>
       <td><b>${esc(x.c.Nombre)}</b><br><span class="ayuda">${esc(x.c.Correo)}</span></td>
@@ -1569,6 +1576,36 @@ function marcaCorreo(id, m) {
   if (g.length) return `<br><span class="ayuda"><i class="fa-solid fa-heart" style="color:var(--esmeralda)"></i> Agradecido ${fechaCorta(g[g.length - 1].Fecha)}</span>`;
   if (r.length) return `<br><span class="ayuda"><i class="fa-solid fa-envelope-circle-check" style="color:var(--turquesa)"></i> Recordado ${fechaCorta(r[r.length - 1].Fecha)}${r.length > 1 ? ' (' + r.length + ')' : ''}</span>`;
   return '';
+}
+
+// ---------- Recordatorios automáticos (días 16 y 28) ----------
+function htmlRecordatoriosAuto() {
+  const R = E.recAuto;
+  if (!R) { cargarRecordatoriosAuto(); return ''; }
+  if (R.cargando) return '';
+  const admin = E.sesion.rol === 'Administrador';
+  const MES = ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sep.', 'oct.', 'nov.', 'dic.'];
+  const u = R.ultimo, fu = u && String(u.fecha).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const ult = fu ? ` · Último envío: ${+fu[3]} ${MES[+fu[2] - 1]} (${u.enviados} ${u.enviados === 1 ? 'correo' : 'correos'})` : '';
+  return `<div class="banda-auto ${R.activo ? 'on' : ''}">
+    <i class="fa-solid ${R.activo ? 'fa-robot' : 'fa-bell-slash'}"></i>
+    <div><b>Recordatorios automáticos: ${R.activo ? 'activados' : 'desactivados'}</b>
+      <span class="ayuda">${R.activo ? `El día 16 a quienes eligieron "15 de cada mes" y el 28 a "Fin de mes", a las ${R.hora || 8}:00 a. m. Solo a miembros activos del Círculo que no han aportado. Te llega un resumen por correo.${ult}`
+        : R.permiso === false ? 'Para activarlos la primera vez, abre el Apps Script, elige la función <b>activarRecordatoriosAutomaticos</b> y toca <b>Ejecutar</b>.'
+        : 'Se enviarían solos el día 16 y el 28 a los miembros del Círculo que no han aportado.'}</span></div>
+    ${admin && R.permiso !== false ? `<button class="btn ${R.activo ? 'btn-sec' : 'btn-prim'} btn-mini" onclick="cambiarRecordatoriosAuto(${!R.activo})">${R.activo ? 'Desactivar' : 'Activar'}</button>` : ''}
+  </div>`;
+}
+async function cargarRecordatoriosAuto() {
+  E.recAuto = { cargando: true };
+  try { const r = await api('estadoRecordatorios'); E.recAuto = r.ok ? r : null; }
+  catch (e) { E.recAuto = null; }
+  if (E.recAuto && $('bandaAuto')) $('bandaAuto').innerHTML = htmlRecordatoriosAuto();
+}
+async function cambiarRecordatoriosAuto(activar) {
+  if (!activar && !confirm('¿Desactivar los recordatorios automáticos? Tendrás que enviarlos a mano desde aquí.')) return;
+  try { const r = await accion('cambiarRecordatorios', { activar }); E.recAuto = r; if ($('bandaAuto')) $('bandaAuto').innerHTML = htmlRecordatoriosAuto(); }
+  catch (e) { toast(e.message, 6000); }
 }
 
 function avisoRemitente() {
@@ -2402,6 +2439,8 @@ async function demoApi(action, d) {
       if (d.PerritoID) { const pe = D.perritos.find(x => x.ID === d.PerritoID); a.PerritoID = pe.ID; a.Perrito = pe.Nombre; return todo('Apadrinamiento transferido a ' + pe.Nombre + (d.avisar ? ' y aviso enviado (demo)' : '')); }
       return todo();
     }
+    case 'estadoRecordatorios': return { ok: true, activo: !!D.recAuto, permiso: true, hora: 8, ultimo: D.recAuto ? { fecha: D.hoy + ' 08:00', enviados: 3 } : null };
+    case 'cambiarRecordatorios': D.recAuto = !!d.activar; return { ok: true, activo: D.recAuto, permiso: true, hora: 8, ultimo: D.recAuto ? { fecha: D.hoy + ' 08:00', enviados: 3 } : null, aviso: d.activar ? 'Recordatorios automáticos activados' : 'Recordatorios automáticos desactivados' };
     case 'enviarRecordatorio': {
       const c = (d.Tipo === 'Apadrinamiento' ? D.apadrinamientos : D.colaboradores).find(x => x.ID === d.ColaboradorID);
       D.correos.push({ Fecha: ahora, Tipo: 'Recordatorio', ColaboradorID: c.ID, MesAporte: d.MesAporte });
