@@ -131,7 +131,7 @@
   }
   .cat-adop .foto{cursor:default}
   .mini-gal{position:absolute;inset:0;height:100%}
-  .mini-gal img{position:static !important;flex:0 0 100%;width:100%;height:100%;aspect-ratio:auto;object-fit:contain;object-position:center}
+  .mini-gal img{position:static !important;flex:0 0 100%;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;object-position:center}
   .puntos.sobre{position:absolute;left:0;right:0;bottom:8px;margin:0}
   .puntos.sobre span{background:rgba(255,255,255,.65);box-shadow:0 0 0 1px rgba(0,0,0,.15)}
   .puntos.sobre span.act{background:#fff}
@@ -158,8 +158,8 @@
   .aviso-urg{background:#fff;border-left:5px solid #D2452F;border-radius:12px;padding:10px 14px;color:var(--suave);font-size:.92rem;margin:0 auto 16px;max-width:860px}
   .cat-urg{display:grid;gap:16px}
   .cu{border:1px solid var(--borde);border-radius:20px;overflow:hidden;background:#fff;display:flex;flex-direction:column;box-shadow:0 8px 20px rgba(29,59,48,.06)}
-  .cu .foto{position:relative;aspect-ratio:4/3;background:#f3efe4;overflow:hidden;cursor:pointer}
-  .cu .foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
+  .cu .foto{position:relative;aspect-ratio:1/1;background:#f3efe4;overflow:hidden;cursor:pointer}
+  .cu .foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
   .sello-urg{position:absolute;top:10px;left:10px;background:#D2452F;color:#fff;font-size:.74rem;font-weight:800;border-radius:20px;padding:3px 10px;display:inline-flex;gap:5px;align-items:center}
   .cu .hace{position:absolute;bottom:10px;right:10px;background:rgba(29,59,48,.82);color:#fff;font-size:.72rem;font-weight:800;border-radius:20px;padding:2px 10px}
   .cu .cuerpo{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
@@ -193,8 +193,8 @@
   .cat{display:grid;gap:14px}
   .tarj{border:2px solid var(--borde);border-radius:18px;overflow:hidden;background:#fffdf8;display:flex;flex-direction:column}
   /* Horizontal 4:3 (menos recorte que antes) y encuadre hacia arriba, donde suelen estar las caritas */
-  .tarj .foto{position:relative;aspect-ratio:4/3;background:#f3efe4;overflow:hidden;cursor:pointer}
-  .tarj .foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
+  .tarj .foto{position:relative;aspect-ratio:1/1;background:#f3efe4;overflow:hidden;cursor:pointer}
+  .tarj .foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
   .tarj .cuerpo{padding:14px 16px 16px}
   .tarj h3{font-family:'Baloo 2',sans-serif;font-size:1.5rem;line-height:1.1;color:var(--esmeralda)}
   .tarj .datos{font-size:.85rem;color:var(--suave);font-weight:700;margin:2px 0 8px}
@@ -213,7 +213,7 @@
   @media (min-width:600px){.capa{align-items:center}.hoja{border-radius:22px;max-height:90vh}}
   .galeria{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:relative}
   .galeria::-webkit-scrollbar{display:none}
-  .galeria img{flex:0 0 100%;width:100%;aspect-ratio:4/3;object-fit:contain;scroll-snap-align:center;background:#f3efe4}
+  .galeria img{flex:0 0 100%;width:100%;aspect-ratio:1/1;object-fit:cover;scroll-snap-align:center;background:#f3efe4}
   .puntos{display:flex;justify-content:center;gap:6px;margin-top:8px}
   .puntos span{width:10px;height:10px;border-radius:50%;background:var(--borde);cursor:pointer}
   .puntos span.act{background:var(--turquesa)}
