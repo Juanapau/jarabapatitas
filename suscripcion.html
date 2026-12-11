@@ -110,6 +110,7 @@
   .btn-contacto{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:12px 10px;color:#fff;font-weight:800;text-decoration:none;font-size:.95rem;border:0;cursor:pointer;font-family:inherit}
   .btn-wa{background:#1fa855;box-shadow:0 4px 0 #15803f}
   .btn-ig{background:linear-gradient(45deg,#f09433,#dc2743 50%,#bc1888);box-shadow:0 4px 0 #8e1566}
+  .btn-form{background:var(--naranja);box-shadow:0 4px 0 #c46f12}
   .btn-contacto:active{transform:translateY(3px);box-shadow:none}
   .ver-hist{display:block;text-align:center;margin-top:12px;color:var(--esmeralda);font-weight:800;background:none;border:0;cursor:pointer;font:inherit;font-weight:800;width:100%}
   .hist-tarj{font-size:.93rem;line-height:1.5;margin:0 0 14px}
@@ -892,9 +893,8 @@ const igAdop = () => 'https://www.instagram.com/' + encodeURIComponent(ADO.insta
 function botonesContacto(p) {
   return `<div class="contactos">
       ${ADO.whatsapp ? `<a class="btn-contacto btn-wa" href="${waAdop(p)}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>` : ''}
-      <a class="btn-contacto btn-ig" href="${igAdop()}" target="_blank" rel="noopener" ${ADO.whatsapp ? '' : 'style="grid-column:1/-1"'}><i class="fa-brands fa-instagram"></i> Instagram</a>
-    </div>
-    <p class="nota-ig"><i class="fa-brands fa-instagram"></i> Se abrirá nuestro perfil: toca <b>Enviar mensaje</b> y cuéntanos que te interesa adoptar a ${esc(p.Nombre)}.</p>`;
+      <button type="button" class="btn-contacto btn-form" onclick="abrirAdopcion('${esc(p.ID)}', 'adoptar')" ${ADO.whatsapp ? '' : 'style="grid-column:1/-1"'}><i class="fa-solid fa-file-pen"></i> Formulario de adopción</button>
+    </div>`;
 }
 
 async function cargarAdopciones(forzar) {
@@ -940,7 +940,7 @@ function pintarAdopciones() {
         ${p.Enlace ? `<p class="vid"><a href="${esc(p.Enlace)}" target="_blank" rel="noopener" style="color:var(--turquesa);font-weight:800;text-decoration:none"><i class="fa-solid fa-video"></i> Ver su video</a></p>` : ''}
         <div class="adoptar">
           <h3><i class="fa-solid fa-house-chimney"></i> ¿Quieres adoptar a ${esc(p.Nombre)}?</h3>
-          <p>Escríbenos y te contamos cómo es ${p.Sexo === 'Hembra' ? 'ella' : 'él'} y los pasos para la adopción.</p>
+          <p>Llena el formulario de adopción y te llamaremos para conocerte, o escríbenos por WhatsApp si tienes preguntas sobre ${p.Sexo === 'Hembra' ? 'ella' : 'él'}.</p>
           ${botonesContacto(p)}
         </div>
       </div>
@@ -987,7 +987,7 @@ function fichaAdopcion(id) {
       ${p.Enlace ? `<p style="margin-bottom:12px"><a href="${esc(p.Enlace)}" target="_blank" rel="noopener" style="color:var(--turquesa);font-weight:800;text-decoration:none"><i class="fa-solid fa-video"></i> Ver su video</a></p>` : ''}
       <div class="adoptar" style="margin-top:6px">
         <h3><i class="fa-solid fa-house-chimney"></i> ¿Quieres adoptar a ${esc(p.Nombre)}?</h3>
-        <p>Escríbenos y te contamos cómo es ${p.Sexo === 'Hembra' ? 'ella' : 'él'} y los pasos para la adopción.</p>
+        <p>Llena el formulario de adopción y te llamaremos para conocerte, o escríbenos por WhatsApp si tienes preguntas sobre ${p.Sexo === 'Hembra' ? 'ella' : 'él'}.</p>
         ${botonesContacto(p)}
       </div>
     </div>`;
@@ -1032,6 +1032,7 @@ function elegirModalidad(id) {
 }
 function volverCatalogo() {
   $('formAdop').style.display = 'none';
+  if (adopDesde === 'adoptar') { mostrarVista('adoptar'); return; }
   $('titulo').innerHTML = TEXTOS.apadrinar[0]; $('intro').textContent = TEXTOS.apadrinar[1];
   $('formApad').style.display = 'none'; $('vApadrinar').style.display = 'block'; $('alerta').classList.remove('ver');
   document.body.classList.add('ancho');
@@ -1081,9 +1082,11 @@ $('formApad').addEventListener('submit', async e => {
 
 // ---------- Adopción ----------
 let adoptando = null;
-function abrirAdopcion(id) {
-  const p = CAT.perritos.find(x => x.ID === id); if (!p) return;
-  adoptando = p;
+let adopDesde = 'apadrinar';   // de qué catálogo se abrió el formulario de adopción (para "Volver")
+function abrirAdopcion(id, desde) {
+  const p = (CAT.perritos || []).find(x => x.ID === id) || (ADO.perritos || []).find(x => x.ID === id); if (!p) return;
+  adoptando = p; adopDesde = desde === 'adoptar' ? 'adoptar' : 'apadrinar';
+  $('vAdoptar').style.display = 'none';
   cerrarFicha();
   try { const u = new URL(location.href); u.searchParams.set('perrito', p.ID); history.replaceState(null, '', u); } catch (e) {}
   $('adElegido').innerHTML = `<img src="${fotoUrl(p.Foto1, 200)}" alt="" onerror="this.src=SIN_FOTO">
