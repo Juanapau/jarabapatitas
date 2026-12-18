@@ -93,7 +93,7 @@ section.bloque{padding:64px 0}
 .valor i{display:block;font-size:1.4rem;margin-bottom:4px;color:var(--esmeralda)}
 
 /* Formas de ayudar */
-.ayudar{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.ayudar{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
 .forma{text-decoration:none;color:inherit;cursor:pointer;background:#fff;border:2px solid var(--borde);border-radius:20px;padding:22px 18px;display:flex;flex-direction:column;gap:10px;transition:transform .15s,box-shadow .15s,border-color .15s}
 .forma:focus-visible{outline:3px solid var(--turquesa);outline-offset:3px}
 .forma:active{transform:scale(.98)}
@@ -101,7 +101,7 @@ section.bloque{padding:64px 0}
 .forma .ir i{transition:transform .15s}
 .forma:hover{border-color:var(--c);transform:translateY(-4px);box-shadow:0 14px 28px rgba(29,59,48,.1)}
 .forma .ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#fff;font-size:1.5rem}
-.forma h3{font-size:1.35rem}
+.forma h3{font-size:1.3rem;line-height:1.15}
 .forma p{color:var(--suave);font-size:.95rem;flex:1}
 .forma .ir{font-weight:800;display:flex;align-items:center;gap:6px}
 
@@ -153,6 +153,7 @@ footer b{font-family:'Baloo 2';font-size:1.3rem;color:#fff;display:block}
 @media (max-width:900px){
   .q-cols{grid-template-columns:1fr}
   .ayudar{grid-template-columns:1fr 1fr}
+  .ayudar .forma:last-child{grid-column:1/-1}
 }
 @media (max-width:760px){
   .voluntario-banda{flex-direction:column;align-items:flex-start;padding:20px 18px;gap:12px}
@@ -271,6 +272,9 @@ footer b{font-family:'Baloo 2';font-size:1.3rem;color:#fff;display:block}
       <a class="forma" href="suscripcion.html?tipo=adoptar&desde=web" style="--c:var(--esmeralda-osc)"><div class="ico" style="background:var(--esmeralda-osc)"><i class="fa-solid fa-house-chimney"></i></div>
         <h3 style="color:var(--esmeralda-osc)">Adopta un perrito</h3><p>Conoce a los perritos que buscan un hogar para siempre.</p>
         <span class="ir" style="color:var(--esmeralda-osc)">Conocerlos <i class="fa-solid fa-arrow-right"></i></span></a>
+      <a class="forma" href="suscripcion.html?tipo=urgentes&desde=web" style="--c:#D2452F"><div class="ico" style="background:#D2452F"><i class="fa-solid fa-heart-pulse"></i></div>
+        <h3 style="color:#a8321f">Casos urgentes</h3><p>Ayuda a perritos que necesitan cirugías, tratamientos o atención urgente.</p>
+        <span class="ir" style="color:#a8321f">Ayudar ahora <i class="fa-solid fa-arrow-right"></i></span></a>
     </div>
     <a class="voluntario-banda" href="suscripcion.html?tipo=voluntario&desde=web">
       <div class="ico"><i class="fa-solid fa-hands-holding-circle"></i></div>
