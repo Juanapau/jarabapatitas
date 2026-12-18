@@ -149,6 +149,9 @@
   .hogar-item b{display:block;font-family:'Baloo 2',sans-serif;font-size:1.1rem;color:var(--tinta);line-height:1.1}
   .hogar-item small{color:var(--suave);font-weight:700;font-size:.8rem;text-transform:capitalize}
   @media (max-width:480px){.hogar-grid{gap:10px}.hogar-item{width:calc((100% - 20px) / 3)}.hogar-sello{font-size:.58rem;padding:2px 6px}.hogar-item b{font-size:.95rem}}
+  .boton.esm{background:var(--esmeralda);box-shadow:0 6px 0 #0f5e41}
+  .dos-botones{display:grid;grid-template-columns:1.3fr 1fr;gap:8px}
+  .dos-botones .boton{padding-left:8px;padding-right:8px;font-size:.98rem}
   .nota-ig{font-size:.76rem;color:var(--suave);text-align:center;margin-top:6px}
   /* ---------- Casos urgentes ---------- */
   .opcion.urgente:hover{border-color:#D2452F;box-shadow:0 8px 20px rgba(210,69,47,.15)}
@@ -835,14 +838,18 @@ function pintarCatalogo() {
           ${p.libre.alimento ? '<span class="nec si"><i class="fa-solid fa-bowl-food"></i> Necesita alimento</span>' : '<span class="nec no"><i class="fa-solid fa-check"></i> Alimento cubierto</span>'}
           ${p.libre.veterinaria ? '<span class="nec si"><i class="fa-solid fa-stethoscope"></i> Necesita veterinaria</span>' : '<span class="nec no"><i class="fa-solid fa-check"></i> Veterinaria cubierta</span>'}
         </div>
-        <button type="button" class="boton ${completo ? 'gris' : 'turq'}" onclick="abrirFicha('${esc(p.ID)}')">
-          ${completo ? '<i class="fa-solid fa-heart"></i> ¡Ya tiene padrinos! Conoce su historia' : '<i class="fa-solid fa-book-open"></i> Conocer su historia'}</button>
+        ${completo ? `<button type="button" class="boton gris" onclick="abrirFicha('${esc(p.ID)}')"><i class="fa-solid fa-heart"></i> ¡Ya tiene padrinos! Conoce su historia</button>`
+        : `<div class="dos-botones">
+          <button type="button" class="boton turq" onclick="abrirFicha('${esc(p.ID)}')"><i class="fa-solid fa-book-open"></i> Conocer su historia</button>
+          <button type="button" class="boton esm" onclick="abrirFicha('${esc(p.ID)}', true)"><i class="fa-solid fa-hand-holding-heart"></i> Apadrinar</button>
+        </div>`}
       </div>
     </article>`;
   }).join('') + '</div>';
 }
 
-function abrirFicha(id) {
+// soloApadrinar = true: ficha corta, solo la foto y las formas de apadrinar (botón "Apadrinar" del catálogo)
+function abrirFicha(id, soloApadrinar) {
   const p = CAT.perritos.find(x => x.ID === id); if (!p) return;
   const fotos = [p.Foto1, p.Foto2].filter(Boolean);
   const disp = libres(p);
@@ -855,8 +862,8 @@ function abrirFicha(id) {
     <div class="contenido">
       <h2>${esc(p.Nombre)}</h2>
       <div class="ayuda" style="font-weight:700"><i class="fa-solid ${p.Sexo === 'Hembra' ? 'fa-venus' : 'fa-mars'}"></i> ${esc(p.Sexo)}${p.Edad ? ' · ' + esc(p.Edad) : ''} · ${esc(p.Tamano)}</div>
-      <div class="historia">${formatoHistoria(p.Historia)}</div>
-      ${p.Enlace ? `<p style="margin-bottom:10px"><a href="${esc(p.Enlace)}" target="_blank" rel="noopener" style="color:var(--turquesa);font-weight:800;text-decoration:none"><i class="fa-solid fa-video"></i> Ver su video</a></p>` : ''}
+      ${soloApadrinar ? '<div style="height:10px"></div>' : `<div class="historia">${formatoHistoria(p.Historia)}</div>
+      ${p.Enlace ? `<p style="margin-bottom:10px"><a href="${esc(p.Enlace)}" target="_blank" rel="noopener" style="color:var(--turquesa);font-weight:800;text-decoration:none"><i class="fa-solid fa-video"></i> Ver su video</a></p>` : ''}`}
       ${disp.length ? `
       <h3 style="font-family:'Baloo 2',sans-serif;color:var(--esmeralda);font-size:1.3rem;margin-top:6px">¿Cómo quieres apadrinar a ${esc(p.Nombre)}?</h3>
       <div class="mods">${MODALIDADES.map(m => { const ok = m.cubre.every(k => p.libre[k]); return `
@@ -868,11 +875,12 @@ function abrirFicha(id) {
       <div class="alerta" id="alertaFicha"></div>
       <button type="button" class="boton turq" onclick="elegirModalidad('${esc(p.ID)}')"><i class="fa-solid fa-dog"></i> Apadrinar a ${esc(p.Nombre)}</button>`
       : `<p class="cargando" style="padding:14px 0"><i class="fa-solid fa-heart" style="color:var(--esmeralda)"></i> ${esc(p.Nombre)} ya tiene padrinos. ¡Gracias por tu interés! Puedes apadrinar a otro perrito.</p>`}
-      <div class="adoptar">
+      ${soloApadrinar ? `<p style="text-align:center;margin-top:14px"><a href="#" onclick="abrirFicha('${esc(p.ID)}');return false" style="color:var(--turquesa);font-weight:800;text-decoration:none"><i class="fa-solid fa-book-open"></i> Conocer la historia de ${esc(p.Nombre)}</a></p>`
+      : `<div class="adoptar">
         <h3><i class="fa-solid fa-house-chimney"></i> Quiero adoptar</h3>
         <p>¿Puedes darle a ${esc(p.Nombre)} un hogar para siempre? Llena el formulario y te llamaremos para conocerte.</p>
         <button type="button" class="boton" onclick="abrirAdopcion('${esc(p.ID)}')"><i class="fa-solid fa-file-pen"></i> Llenar el formulario</button>
-      </div>
+      </div>`}
     </div>`;
   $('capa').style.display = 'flex'; document.body.style.overflow = 'hidden'; $('hoja').scrollTop = 0;
   const cont = $('hoja').querySelector('.contenido'); if (cont) cont.scrollTop = 0;
