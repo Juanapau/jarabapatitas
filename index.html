@@ -47,7 +47,7 @@ nav a:hover{background:var(--verde-claro);color:var(--esmeralda)}
 .hero .cont{position:relative;z-index:1;display:flex;align-items:center;min-height:440px}
 .hero .cont>div{max-width:580px}
 /* En pantallas grandes, el texto queda centrado en la parte clara (a la izquierda de la foto) */
-@media (min-width:1200px){.hero .cont{max-width:none;margin:0;padding-left:max(24px,calc(27vw - 300px))}}
+@media (min-width:1200px){.hero .cont,header .cont{max-width:none;margin:0;padding-left:max(24px,calc(27vw - 300px))}header .cont{padding-right:max(24px,calc(27vw - 300px))}}
 .hero h1{font-size:3.2rem;color:var(--esmeralda)}
 .hero h1 span{color:var(--naranja)}
 .hero .lema{font-weight:800;color:var(--turquesa);font-size:1.2rem;margin:10px 0 14px}
