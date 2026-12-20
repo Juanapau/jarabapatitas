@@ -1147,14 +1147,17 @@ function selectPerrito(nombre, sel) {
 
 // Un gasto puede ser para varios perritos: PerritoID guarda los ID separados por coma
 const idsPerritos = x => String((x && x.PerritoID) || '').split(',').map(v => v.trim()).filter(Boolean);
-function listaPerritosCheck(sel = []) {
+function listaPerritosCheck(sel = [], otro = '') {
   const perros = (E.datos.perritos || []).slice().sort((a, b) => a.Nombre.localeCompare(b.Nombre));
-  if (!perros.length) return '<p class="ayuda">Todavía no hay perritos registrados.</p>';
-  return `<div class="lista-perros-cab"><span class="ayuda" id="numPerrosSel">${sel.length ? sel.length + ' seleccionado(s)' : 'Ninguno: gasto general'}</span>
+  const n0 = sel.length + (otro ? 1 : 0);
+  return `<div class="lista-perros-cab"><span class="ayuda" id="numPerrosSel">${n0 ? n0 + ' seleccionado(s)' : 'Ninguno: gasto general'}</span>
     ${perros.length > 6 ? `<input placeholder="Buscar perrito…" oninput="const q=this.value.toLowerCase();document.querySelectorAll('#listaPerros label').forEach(l=>l.style.display=l.dataset.n.indexOf(q)>=0?'':'none')">` : ''}</div>
   <div class="lista-perros" id="listaPerros" onchange="const n=this.querySelectorAll('input:checked').length;$('numPerrosSel').textContent=n?n+' seleccionado(s)':'Ninguno: gasto general'">
     ${perros.map(p => `<label data-n="${esc(p.Nombre.toLowerCase())}"><input type="checkbox" name="PerritoIDs" value="${esc(p.ID)}" ${sel.indexOf(p.ID) >= 0 ? 'checked' : ''}> ${esc(p.Nombre)}${p.Estado !== 'Disponible' ? ` <small>(${esc(p.Estado)})</small>` : ''}</label>`).join('')}
-  </div>`;
+    <label data-n="otro"><input type="checkbox" id="chkOtroPerro" ${otro ? 'checked' : ''} onchange="$('bOtroPerro').classList.toggle('oculto', !this.checked);if(this.checked)$('mOtroPerro').focus()"> <i>Otro (no está en la lista)</i></label>
+  </div>
+  <div class="${otro ? '' : 'oculto'}" id="bOtroPerro" style="margin-top:8px"><input name="OtroPerrito" id="mOtroPerro" maxlength="60" value="${esc(otro)}" placeholder="Nombre del perrito (ej.: Perrita del mercado)">
+    <p class="ayuda">Solo aparece en el gasto y en el informe; no se suma a las cuentas de ningún ahijado.</p></div>`;
 }
 
 function modalPerritoSalida(id) {
@@ -1163,7 +1166,7 @@ function modalPerritoSalida(id) {
   <p style="margin-bottom:12px">${esc(x.Descripcion)} · <b>${rd(x.Monto)}</b> · ${fechaCorta(x.Fecha)}</p>
   <div class="error-form oculto" id="mErr"></div>
   <form id="fM">
-    <div class="campo"><label>¿Para qué perrito(s) fue este gasto?</label>${listaPerritosCheck(idsPerritos(x))}
+    <div class="campo"><label>¿Para qué perrito(s) fue este gasto?</label>${listaPerritosCheck(idsPerritos(x), x.OtroPerrito || '')}
       <p class="ayuda">Puedes marcar varios. Si el gasto fue para varios perritos, en las cuentas de cada uno se reparte en partes iguales.</p></div>
     <div class="campo"><label>Número de factura o recibo</label><input name="NumFactura" value="${esc(x.NumFactura || '')}" maxlength="40" placeholder="Ej.: B0100001234"></div>
     <div class="campo"><label>Foto de la factura (foto o PDF)</label>
@@ -1173,7 +1176,9 @@ function modalPerritoSalida(id) {
     <div class="pie"><button type="button" class="btn btn-sec" onclick="cerrarModal()">Cancelar</button><button class="btn btn-prim"><i class="fa-solid fa-floppy-disk"></i> Guardar</button></div></form>`);
   $('fM').onsubmit = async e => {
     e.preventDefault();
-    const fd = new FormData(e.target), d = { ID: id, PerritoIDs: fd.getAll('PerritoIDs'), NumFactura: fd.get('NumFactura') || '' };
+    const fd = new FormData(e.target), d = { ID: id, PerritoIDs: fd.getAll('PerritoIDs'), NumFactura: fd.get('NumFactura') || '',
+      OtroPerrito: $('chkOtroPerro').checked ? String(fd.get('OtroPerrito') || '').trim() : '' };
+    if ($('chkOtroPerro').checked && !d.OtroPerrito) return errModal('Escribe el nombre del perrito que no está en la lista.');
     const arch = fd.get('archivo');
     try {
       if (arch && arch.size) d.archivo = await prepararArchivo(arch);
@@ -1191,7 +1196,7 @@ function cuentasPerrito(pid, mes = null) {
     .map(e => ({ ...e, Modalidad: (apads.find(a => a.ID === e.ColaboradorID) || {}).Modalidad || 'Apadrinamiento' }));
   const gastos = activas(E.datos.salidas).filter(x => idsPerritos(x).indexOf(pid) >= 0 && (!mes || String(x.Fecha).slice(0, 7) === mes))
     .sort((a, b) => String(a.Fecha).localeCompare(String(b.Fecha)))
-    .map(x => { const n = idsPerritos(x).length; return n > 1 ? { ...x, Monto: Math.round(Number(x.Monto) / n * 100) / 100, MontoTotal: Number(x.Monto), Compartido: n, Descripcion: x.Descripcion + ' (gasto de ' + rd(x.Monto) + ' compartido entre ' + n + ' perritos)' } : x; });
+    .map(x => { const n = idsPerritos(x).length + (x.OtroPerrito ? 1 : 0); return n > 1 ? { ...x, Monto: Math.round(Number(x.Monto) / n * 100) / 100, MontoTotal: Number(x.Monto), Compartido: n, Descripcion: x.Descripcion + ' (gasto de ' + rd(x.Monto) + ' compartido entre ' + n + ' perritos)' } : x; });
   return { aportes, gastos, totalAportes: suma(aportes), totalGastos: suma(gastos) };
 }
 
@@ -1808,8 +1813,9 @@ function modalSalida(pre = {}) {
   abrirModal(`<h3>Registrar salida</h3>
   <div class="error-form oculto" id="mErr"></div>
   <form id="fM"><div class="grid">
-    <div class="campo"><label>Categoría</label><select name="Categoria">${opts(CATEGORIAS)}</select></div>
+    <div class="campo"><label>Categoría</label><select name="Categoria" id="mCatSal">${opts(CATEGORIAS)}</select></div>
     <div class="campo"><label>Fecha</label><input type="date" name="Fecha" value="${fechaDef}" required></div>
+    <div class="campo col2 oculto" id="bOtraCat"><label>Escribe la categoría</label><input name="OtraCategoria" id="mOtraCat" maxlength="40" placeholder="Ej.: Alquiler de jaulas"></div>
     <div class="campo col2"><label>Descripción (¿en qué se usó?)</label><input name="Descripcion" placeholder="Ej.: Esterilización de perrita rescatada en el parque" required></div>
     <div class="campo col2"><label>Proveedor</label><input name="Proveedor" placeholder="Ej.: Clínica Veterinaria San Francisco"></div>
     <div class="campo"><label>Monto (RD$)</label><input type="number" name="Monto" min="1" step="0.01" required></div>
@@ -1821,6 +1827,7 @@ function modalSalida(pre = {}) {
     <div class="campo col2"><label>Nota</label><textarea name="Nota"></textarea></div>
   </div>
   <div class="pie"><button type="button" class="btn btn-sec" onclick="cerrarModal()">Cancelar</button><button class="btn btn-prim"><i class="fa-solid fa-floppy-disk"></i> Guardar salida</button></div></form>`);
+  $('mCatSal').onchange = () => { const o = $('mCatSal').value === 'Otros'; $('bOtraCat').classList.toggle('oculto', !o); if (o) $('mOtraCat').focus(); };
   $('fM').onsubmit = e => enviarMovimiento(e, 'registrarSalida', 'Salida registrada');
 }
 
@@ -1828,6 +1835,12 @@ async function enviarMovimiento(e, act, ok) {
   e.preventDefault();
   const fd = new FormData(e.target), d = Object.fromEntries(fd); delete d.archivo;
   if (fd.has('PerritoIDs') || act === 'registrarSalida') { d.PerritoIDs = fd.getAll('PerritoIDs'); delete d.PerritoID; }
+  if (act === 'registrarSalida') {
+    if ($('chkOtroPerro') && !$('chkOtroPerro').checked) d.OtroPerrito = '';
+    if ($('chkOtroPerro') && $('chkOtroPerro').checked && !String(d.OtroPerrito || '').trim()) return errModal('Escribe el nombre del perrito que no está en la lista.');
+    if (d.Categoria === 'Otros' && String(d.OtraCategoria || '').trim()) d.Categoria = d.OtraCategoria.trim();
+    delete d.OtraCategoria;
+  }
   const op = $('mColab') && $('mColab').selectedOptions[0];
   if (op && op.dataset.nombre) d.ColaboradorNombre = op.dataset.nombre;
   const arch = fd.get('archivo');
@@ -2523,10 +2536,10 @@ async function demoApi(action, d) {
       return todo('Recordatorio enviado a ' + c.Correo + ' (demo)');
     }
     case 'registrarSalida':
-      D.salidas.push({ ...d, ID: id('S'), Monto: +d.Monto, Factura: d.archivo ? '#' : '', Estado: 'Activa', FechaRegistro: D.hoy + ' 23:59', PerritoID: (d.PerritoIDs || []).join(','), Perrito: (d.PerritoIDs || []).map(i => (D.perritos.find(x => x.ID === i) || {}).Nombre).filter(Boolean).join(', ') }); return todo();
+      D.salidas.push({ ...d, ID: id('S'), Monto: +d.Monto, Factura: d.archivo ? '#' : '', Estado: 'Activa', FechaRegistro: D.hoy + ' 23:59', PerritoID: (d.PerritoIDs || []).join(','), Perrito: (d.PerritoIDs || []).map(i => (D.perritos.find(x => x.ID === i) || {}).Nombre).concat(d.OtroPerrito ? [d.OtroPerrito] : []).filter(Boolean).join(', ') }); return todo();
     case 'asignarPerritoSalida': {
       const sa = D.salidas.find(x => x.ID === d.ID), ids = d.PerritoIDs || [];
-      Object.assign(sa, { PerritoID: ids.join(','), Perrito: ids.map(i => (D.perritos.find(x => x.ID === i) || {}).Nombre).filter(Boolean).join(', '), NumFactura: d.NumFactura, Factura: d.archivo ? '#' : sa.Factura }); return todo();
+      Object.assign(sa, { PerritoID: ids.join(','), Perrito: ids.map(i => (D.perritos.find(x => x.ID === i) || {}).Nombre).concat(d.OtroPerrito ? [d.OtroPerrito] : []).filter(Boolean).join(', '), OtroPerrito: d.OtroPerrito, NumFactura: d.NumFactura, Factura: d.archivo ? '#' : sa.Factura }); return todo();
     }
     case 'fotoPerrito': return { ok: false };
     case 'enviarInformePerrito': return todo('Informe enviado a ' + d.ids.length + ' padrino(s) (demo)');
