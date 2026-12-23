@@ -53,6 +53,22 @@ label{display:block;font-weight:800;font-size:.85rem;margin-bottom:5px}
 .btn-sec{background:var(--gris-claro);color:var(--tinta)}
 .btn-sec:hover{background:#e6e2d8}
 .btn-peligro{background:var(--rojo-claro);color:var(--rojo)}
+.btn-elim{background:#D2452F;color:#fff}.btn-elim:disabled{opacity:.45;cursor:not-allowed}
+.btn-borrar{background:#fdebe7;color:#D2452F}
+.filtros-don{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.filtros-don input{flex:1;min-width:200px}
+.chips-don{display:flex;flex-wrap:wrap;gap:3px;min-width:0}
+@media (max-width:760px){.chips-don{justify-content:flex-end}.chips-don .chip{white-space:normal}}
+.fchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.fchip{border:1.5px solid var(--borde);border-radius:20px;padding:3px 11px;font:inherit;font-size:.8rem;font-weight:800;background:#fff;color:var(--suave);cursor:pointer}
+.fchip.on{background:var(--esmeralda);border-color:var(--esmeralda);color:#fff}
+.persona-don{display:flex;gap:10px;align-items:center;min-width:180px}
+.ini-don{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:.85rem;flex:none}
+.para-don{display:flex;gap:10px;align-items:center;background:#f7f3e8;border-radius:12px;padding:8px 10px;margin-bottom:10px}
+.plantillas-don{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.sub-hist{font-family:'Baloo 2';color:var(--esmeralda);font-size:1.05rem;margin:12px 0 6px}
+.modal-elim h3{color:#D2452F}.modal-bloq h3{color:#a45d06}
+.caja-elim{background:#fdebe7;border-radius:10px;padding:8px 10px;font-size:.88rem;color:#8a2a1c;margin:8px 0}
+.caja-bloq{background:#fff4e0;border-radius:10px;padding:10px 12px;font-size:.9rem;color:#8a5408;margin:8px 0}
 .btn-mini{padding:6px 10px;font-size:.82rem;border-radius:8px}
 .btn-ancho{width:100%;padding:12px}
 .btn[disabled]{opacity:.6;cursor:wait}
@@ -333,6 +349,7 @@ body{-webkit-tap-highlight-color:transparent}
       <button data-vista="adopciones"><i class="fa-solid fa-house-chimney"></i> Adopciones</button>
       <button data-vista="casos"><i class="fa-solid fa-heart-pulse"></i> Casos urgentes</button>
       <button data-vista="colaboradores"><i class="fa-solid fa-users"></i> Colaboradores</button>
+      <button data-vista="donantes"><i class="fa-solid fa-address-book"></i> Donantes</button>
       <button data-vista="voluntarios"><i class="fa-solid fa-hands-holding-circle"></i> Voluntarios <span class="num-menu oculto" id="numVol"></span></button>
       <button data-vista="entradas"><i class="fa-solid fa-arrow-down"></i> Entradas</button>
       <button data-vista="salidas"><i class="fa-solid fa-arrow-up"></i> Salidas</button>
@@ -508,7 +525,7 @@ function aplicarDatos(r) { E.datos = r; if (r.sesion) E.sesion = r.sesion; }
 async function recargar() { try { await accion('datos', {}, 'Datos actualizados'); mostrar(E.vista); } catch (e) { toast(e.message); } }
 
 // ===================== NAVEGACIÓN =====================
-const TITULOS = { finanzas: 'Finanzas', resumen: 'Resumen', pagos: 'Control de pagos', donaciones: 'Donaciones únicas', perritos: 'Perritos', padrinos: 'Padrinos', adopciones: 'Adopciones', casos: 'Casos urgentes', colaboradores: 'Colaboradores', voluntarios: 'Voluntarios', entradas: 'Entradas', salidas: 'Salidas', informes: 'Informes', usuarios: 'Usuarios' };
+const TITULOS = { finanzas: 'Finanzas', resumen: 'Resumen', pagos: 'Control de pagos', donaciones: 'Donaciones únicas', perritos: 'Perritos', padrinos: 'Padrinos', adopciones: 'Adopciones', casos: 'Casos urgentes', donantes: 'Donantes', colaboradores: 'Colaboradores', voluntarios: 'Voluntarios', entradas: 'Entradas', salidas: 'Salidas', informes: 'Informes', usuarios: 'Usuarios' };
 $('menu').addEventListener('click', e => { const b = e.target.closest('button'); if (b) mostrar(b.dataset.vista); });
 
 function moverMes(d) {
@@ -523,10 +540,10 @@ function mostrar(v) {
   const ba = document.querySelector('#menu button.activo'); if (ba && innerWidth <= 860) ba.scrollIntoView({ inline: 'center', block: 'nearest' });
   $('tituloVista').textContent = TITULOS[v];
   $('txtMes').textContent = nombreMes(E.mes);
-  $('selMes').style.visibility = (v === 'colaboradores' || v === 'usuarios' || v === 'perritos' || v === 'padrinos' || v === 'adopciones' || v === 'voluntarios' || v === 'casos') ? 'hidden' : 'visible';
+  $('selMes').style.visibility = (v === 'colaboradores' || v === 'usuarios' || v === 'perritos' || v === 'padrinos' || v === 'adopciones' || v === 'voluntarios' || v === 'casos' || v === 'donantes') ? 'hidden' : 'visible';
   contadorVoluntarios();
   if (esConsulta()) return ({ resumen: cResumen, finanzas: cFinanzas, perritos: cPerritos, informes: vInformes })[v] ? (({ resumen: cResumen, finanzas: cFinanzas, perritos: cPerritos, informes: vInformes })[v](), window.scrollTo(0, 0)) : mostrar('resumen');
-  ({ resumen: vResumen, pagos: vPagos, donaciones: vDonaciones, perritos: vPerritos, padrinos: vPadrinos, adopciones: vAdopciones, casos: vCasos, colaboradores: vColaboradores, voluntarios: vVoluntarios, entradas: vEntradas, salidas: vSalidas, informes: vInformes, usuarios: vUsuarios })[v]();
+  ({ resumen: vResumen, pagos: vPagos, donaciones: vDonaciones, perritos: vPerritos, padrinos: vPadrinos, adopciones: vAdopciones, casos: vCasos, donantes: vDonantes, colaboradores: vColaboradores, voluntarios: vVoluntarios, entradas: vEntradas, salidas: vSalidas, informes: vInformes, usuarios: vUsuarios })[v]();
   window.scrollTo(0, 0);
 }
 
@@ -830,7 +847,8 @@ function vCasos() {
       <td><div class="acc">
         ${c.Estado === 'Activo' ? `<button class="btn btn-sec btn-mini" title="Copiar el enlace directo a este caso" onclick="copiarEnlace('https://jarabapatitas.com/urgentes/?caso=${esc(c.ID)}', 'Enlace del caso de ${esc(c.Nombre)} copiado')"><i class="fa-solid fa-link"></i></button>` : ''}
         <button class="btn btn-sec btn-mini" title="Registrar un aporte recibido para este caso" onclick="modalEntrada({caso:'${esc(c.ID)}'})"><i class="fa-solid fa-arrow-down"></i></button>
-        <button class="btn btn-sec btn-mini" onclick="modalCaso('${esc(c.ID)}')"><i class="fa-solid fa-pen"></i> Editar</button></div></td>
+        <button class="btn btn-sec btn-mini" onclick="modalCaso('${esc(c.ID)}')"><i class="fa-solid fa-pen"></i> Editar</button>
+        ${E.sesion.rol === 'Administrador' ? `<button class="btn btn-mini btn-borrar" title="Eliminar el caso de ${esc(c.Nombre)}" onclick="modalEliminar('caso', '${esc(c.ID)}')"><i class="fa-solid fa-trash"></i></button>` : ''}</div></td>
     </tr>`; }).join('')}</tbody></table></div>`
     : `<div class="vacio"><i class="fa-solid fa-heart-pulse"></i>${todos.length ? 'No hay casos con este filtro.' : 'Todavía no hay casos urgentes. Toca "Nuevo caso" para publicar el primero.'}</div>`}
   </div>`;
@@ -933,6 +951,160 @@ function modalCaso(id) {
       await accion('guardarCaso', d, id ? 'Caso actualizado' : 'Caso publicado');
       cerrarModal(); mostrar(E.vista);
     } catch (err) { errModal(err.message); }
+  };
+}
+
+// ===================== VISTA: DONANTES =====================
+// Todas las personas que aportan (Círculo, padrinos, donaciones únicas y casos), una sola vez por correo
+function listaDonantes() {
+  const m = {};
+  const add = (correo, nombre, id, tipo, chip, fecha) => {
+    const c = String(correo || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) return;
+    const x = m[c] || (m[c] = { correo: c, nombre: nombre, ids: new Set(), tipos: new Set(), chips: [], registro: '' });
+    x.ids.add(id); x.tipos.add(tipo);
+    if (x.chips.indexOf(chip) < 0) x.chips.push(chip);
+    if (String(fecha || '') > x.registro) { x.registro = String(fecha || ''); x.nombre = nombre || x.nombre; }
+  };
+  (E.datos.colaboradores || []).forEach(c => add(c.Correo, c.Nombre, c.ID, 'circulo', 'Círculo' + (c.Estado && c.Estado !== 'Activo' ? ' (' + c.Estado.toLowerCase() + ')' : ''), c.FechaRegistro));
+  (E.datos.apadrinamientos || []).forEach(a => add(a.Correo, a.Nombre, a.ID, 'padrino', 'Padrino de ' + a.Perrito + (a.Estado === 'Finalizado' ? ' (finalizado)' : ''), a.FechaRegistro));
+  (E.datos.donaciones || []).filter(x => x.Estado !== 'Anulada' && x.Estado !== 'Cancelada')
+    .forEach(x => add(x.Correo, x.Nombre, x.ID, x.CasoID ? 'caso' : 'unica', x.CasoID ? 'Caso: ' + x.Caso : 'Donación única', x.FechaRegistro));
+  const ent = activas(E.datos.entradas || []);
+  return Object.values(m).map(x => {
+    const ap = ent.filter(e => x.ids.has(e.ColaboradorID));
+    const ultimo = ap.reduce((u, e) => String(e.Fecha) > u ? String(e.Fecha) : u, '');
+    return { ...x, aportes: ap, total: suma(ap), ultimo: ultimo };
+  });
+}
+const CHIP_PERSONA = c => c.startsWith('Círculo') ? 'c-verde' : c.startsWith('Padrino') ? 'c-turq' : c.startsWith('Caso') ? 'c-rojo' : 'c-nar';
+const COLOR_DON = x => x.tipos.has('circulo') ? 'var(--esmeralda)' : x.tipos.has('padrino') ? 'var(--turquesa)' : x.tipos.has('caso') ? '#D2452F' : 'var(--naranja)';
+const iniciales = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
+function vDonantes() {
+  const todos = listaDonantes();
+  const f = vDonantes.f || 'todos', q = (vDonantes.q || '').toLowerCase(), orden = vDonantes.orden || 'recientes';
+  const cuenta = t => todos.filter(x => x.tipos.has(t)).length;
+  let lista = todos.filter(x => f === 'todos' || x.tipos.has(f))
+    .filter(x => !q || (x.nombre + ' ' + x.correo).toLowerCase().indexOf(q) >= 0);
+  lista.sort(orden === 'nombre' ? (a, b) => String(a.nombre).localeCompare(String(b.nombre))
+    : orden === 'mayor' ? (a, b) => b.total - a.total
+    : (a, b) => (b.ultimo || b.registro).localeCompare(a.ultimo || a.registro));
+  const chipF = (k, t, n) => `<button type="button" class="fchip ${f === k ? 'on' : ''}" onclick="vDonantes.f='${k}';vDonantes()">${t} · ${n}</button>`;
+  const admin = E.sesion.rol === 'Administrador';
+  $('vista').innerHTML = `
+  <div class="kpis">
+    <div class="kpi"><small>Personas</small><b style="color:var(--esmeralda)">${todos.length}</b><span class="det">Con correo registrado</span></div>
+    <div class="kpi"><small>Círculo de Patitas</small><b style="color:var(--esmeralda)">${cuenta('circulo')}</b></div>
+    <div class="kpi"><small>Padrinos</small><b style="color:var(--turquesa)">${cuenta('padrino')}</b></div>
+    <div class="kpi"><small>Donaciones y casos</small><b style="color:var(--naranja-osc)">${todos.filter(x => x.tipos.has('unica') || x.tipos.has('caso')).length}</b></div>
+  </div>
+  <div class="panel">
+    <h2>Donantes</h2>
+    <div class="filtros-don">
+      <input id="buscaDon" placeholder="Buscar por nombre o correo…" value="${esc(vDonantes.q || '')}">
+      <select style="width:auto" onchange="vDonantes.orden=this.value;vDonantes()">${[['recientes', 'Más recientes primero'], ['nombre', 'Nombre (A-Z)'], ['mayor', 'Mayor aporte']].map(([v, t]) => `<option value="${v}" ${orden === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    </div>
+    <div class="fchips">${chipF('todos', 'Todos', todos.length)}${chipF('circulo', 'Círculo', cuenta('circulo'))}${chipF('padrino', 'Padrinos', cuenta('padrino'))}${chipF('unica', 'Donación única', cuenta('unica'))}${chipF('caso', 'Casos urgentes', cuenta('caso'))}</div>
+    ${lista.length ? `<div class="tabla-cont"><table><thead><tr><th>Persona</th><th>Cómo ayuda</th><th>Último aporte</th><th class="monto">Total aportado</th><th></th></tr></thead><tbody>
+    ${lista.map(x => `<tr>
+      <td><div class="persona-don"><span class="ini-don" style="background:${COLOR_DON(x)}">${esc(iniciales(x.nombre))}</span><div><b>${esc(x.nombre)}</b><br><span class="ayuda" style="word-break:break-all">${esc(x.correo)}</span></div></div></td>
+      <td><div class="chips-don">${x.chips.map(c => `<span class="chip ${CHIP_PERSONA(c)}">${esc(c)}</span>`).join('')}</div></td>
+      <td>${x.ultimo ? fechaCorta(x.ultimo) : '<span class="ayuda">Sin aportes recibidos</span>'}</td>
+      <td class="monto">${rd(x.total)}</td>
+      <td><div class="acc">
+        <button class="btn btn-sec btn-mini" title="Ver aportes y correos" onclick="modalHistorialDon('${esc(x.correo)}')"><i class="fa-solid fa-clock-rotate-left"></i></button>
+        ${admin ? `<button class="btn btn-prim btn-mini" title="Enviar correo a ${esc(x.nombre)}" onclick="modalCorreoDon('${esc(x.correo)}')"><i class="fa-solid fa-envelope"></i></button>` : ''}
+      </div></td></tr>`).join('')}</tbody></table></div>`
+    : `<div class="vacio"><i class="fa-solid fa-address-book"></i>${todos.length ? 'No hay personas con este filtro.' : 'Todavía no hay donantes con correo.'}</div>`}
+    <p class="ayuda" style="margin-top:8px"><i class="fa-solid fa-circle-info"></i> Cada persona sale una sola vez aunque ayude de varias formas. Las donaciones anónimas también salen con su nombre real, porque esta lista es solo para uso interno.</p>
+  </div>`;
+  const b = $('buscaDon');
+  b.oninput = () => { vDonantes.q = b.value; clearTimeout(vDonantes.t); vDonantes.t = setTimeout(() => { vDonantes(); const n = $('buscaDon'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
+}
+function donantePorCorreo(correo) { return listaDonantes().find(x => x.correo === correo); }
+function modalHistorialDon(correo) {
+  const x = donantePorCorreo(correo); if (!x) return;
+  const correos = (E.datos.correos || []).filter(c => String(c.Correo).toLowerCase() === correo).sort((a, b) => String(b.Fecha).localeCompare(String(a.Fecha)));
+  const ap = x.aportes.slice().sort((a, b) => String(b.Fecha).localeCompare(String(a.Fecha)));
+  abrirModal(`<h3><i class="fa-solid fa-clock-rotate-left"></i> ${esc(x.nombre)}</h3>
+    <p class="ayuda" style="margin:-6px 0 10px">${esc(x.correo)} · ${x.chips.map(c => `<span class="chip ${CHIP_PERSONA(c)}">${esc(c)}</span>`).join(' ')}</p>
+    <h4 class="sub-hist">Aportes recibidos · ${rd(x.total)}</h4>
+    ${ap.length ? `<table class="informe-tabla"><tbody>${ap.map(e => `<tr><td>${fechaCorta(e.Fecha)} · ${esc(e.Tipo)}${e.MesAporte ? ' · ' + nombreMes(e.MesAporte) : ''}</td><td class="monto">${rd(e.Monto)}</td></tr>`).join('')}</tbody></table>` : '<p class="ayuda">Todavía no hay aportes registrados como recibidos.</p>'}
+    <h4 class="sub-hist">Correos enviados · ${correos.length}</h4>
+    ${correos.length ? `<table class="informe-tabla"><tbody>${correos.map(c => `<tr><td>${esc(String(c.Fecha).slice(0, 10).split('-').reverse().join('/'))}</td><td>${esc(c.Tipo)}</td></tr>`).join('')}</tbody></table>` : '<p class="ayuda">No se le ha enviado ningún correo.</p>'}
+    <div class="pie"><button type="button" class="btn btn-sec" onclick="cerrarModal()">Cerrar</button>
+      ${E.sesion.rol === 'Administrador' ? `<button type="button" class="btn btn-prim" onclick="modalCorreoDon('${esc(correo)}')"><i class="fa-solid fa-envelope"></i> Escribirle</button>` : ''}</div>`);
+}
+const PLANTILLAS_DON = {
+  agradecimiento: { asunto: '¡Gracias por tu apoyo! 🐾', cuerpo: 'Queremos agradecerte de corazón por tu aporte a JarabaPatitas. Gracias a personas como tú podemos seguir alimentando, curando y buscando un hogar para los perritos de la calle de Jarabacoa.\n\nCon cariño,\nJuana y el equipo de JarabaPatitas 💚' },
+  actualizacion: { asunto: 'Novedades de JarabaPatitas 🐾', cuerpo: 'Queríamos contarte cómo van las cosas:\n\n\n\nGracias por ser parte de esta historia.\nJuana y el equipo de JarabaPatitas 💚' },
+  blanco: { asunto: '', cuerpo: '' }
+};
+function modalCorreoDon(correo) {
+  const x = donantePorCorreo(correo); if (!x) return;
+  const saludo = 'Hola ' + String(x.nombre || '').trim().split(/\s+/)[0] + ',\n\n';
+  abrirModal(`<h3><i class="fa-solid fa-envelope"></i> Escribir a ${esc(x.nombre)}</h3>
+    <div class="para-don"><span class="ini-don" style="background:${COLOR_DON(x)}">${esc(iniciales(x.nombre))}</span><div><b>${esc(x.nombre)}</b><br><span class="ayuda">${esc(x.correo)}</span></div></div>
+    <div class="error-form oculto" id="mErr"></div>
+    <div class="campo"><label>Asunto</label><input id="dAsunto" maxlength="120" placeholder="Ej.: Actualización sobre Canela 🐾"></div>
+    <div class="campo" style="margin-top:10px"><label>Mensaje</label><textarea id="dMensaje" rows="10" maxlength="6000">${esc(saludo)}</textarea>
+      <p class="ayuda">Formato: <b>**negrita**</b> · deja una línea en blanco entre párrafos. Le llega con el encabezado de JarabaPatitas; si responde, la respuesta te llega a tu Gmail.</p></div>
+    <div class="plantillas-don"><span class="ayuda" style="font-weight:700">Empezar con:</span>
+      <button type="button" class="fchip" data-p="agradecimiento">Agradecimiento</button><button type="button" class="fchip" data-p="actualizacion">Actualización</button><button type="button" class="fchip" data-p="blanco">Mensaje en blanco</button></div>
+    <div class="pie"><button type="button" class="btn btn-sec" onclick="cerrarModal()">Cancelar</button><button type="button" class="btn btn-prim" id="dEnviar"><i class="fa-solid fa-paper-plane"></i> Enviar</button></div>`);
+  document.querySelectorAll('.plantillas-don [data-p]').forEach(b => b.onclick = () => {
+    const p = PLANTILLAS_DON[b.dataset.p];
+    const actual = $('dMensaje').value.trim();
+    if (actual && actual !== saludo.trim() && !confirm('¿Reemplazar lo que ya escribiste?')) return;
+    if (p.asunto || b.dataset.p === 'blanco') $('dAsunto').value = p.asunto;
+    $('dMensaje').value = saludo + p.cuerpo; $('dMensaje').focus();
+  });
+  $('dEnviar').onclick = async () => {
+    const asunto = $('dAsunto').value.trim(), mensaje = $('dMensaje').value;
+    if (asunto.length < 3) return errModal('Escribe el asunto del correo.');
+    if (mensaje.trim().length <= saludo.trim().length) return errModal('Escribe el mensaje.');
+    try { await accion('enviarCorreoPersonal', { correo, asunto, mensaje }); cerrarModal(); mostrar(E.vista); }
+    catch (err) { errModal(err.message); }
+  };
+}
+
+// ===================== ELIMINAR PERRITO / CASO URGENTE =====================
+function motivoNoEliminar(tipo, id) {
+  if (tipo === 'perrito') {
+    const p = (E.datos.perritos || []).find(x => x.ID === id); if (!p) return 'No se encontró el perrito.';
+    const padr = (E.datos.apadrinamientos || []).filter(a => a.PerritoID === id && (a.Estado === 'Activo' || a.Estado === 'Pausado')).length;
+    if (padr) return `Tiene <b>${padr} padrino(s) activo(s)</b>. Primero finaliza esos apadrinamientos en <b>Padrinos</b>, o desmarca <b>Mostrar en Apadrinamiento</b> y <b>Mostrar en Adopciones</b> para que no salga en la página.`;
+    const adop = (E.datos.adopciones || []).filter(a => a.PerritoID === id && ['Nueva', 'En entrevista', 'Aprobada'].indexOf(a.Estado) >= 0).length;
+    if (adop) return `Tiene <b>${adop} solicitud(es) de adopción en proceso</b>. Primero ciérralas en <b>Adopciones</b>.`;
+  } else {
+    const c = (E.datos.casos || []).find(x => x.ID === id); if (!c) return 'No se encontró el caso.';
+    if (recaudoCaso(id).personas) return `Ya tiene <b>aportes recibidos</b>. Márcalo como <b>Resuelto</b> u <b>Oculto</b> para no perder la cuenta del dinero.`;
+    const pend = (E.datos.donaciones || []).filter(x => x.CasoID === id && x.Estado === 'Pendiente').length;
+    if (pend) return `Tiene <b>${pend} aporte(s) por confirmar</b> en Donaciones únicas. Revísalos primero, o márcalo como <b>Oculto</b>.`;
+  }
+  return '';
+}
+function modalEliminar(tipo, id) {
+  const x = (tipo === 'perrito' ? E.datos.perritos : E.datos.casos || []).find(y => y.ID === id); if (!x) return;
+  const nombre = tipo === 'perrito' ? x.Nombre : 'el caso de ' + x.Nombre;
+  const motivo = motivoNoEliminar(tipo, id);
+  if (motivo) {
+    abrirModal(`<div class="modal-bloq"><h3><i class="fa-solid fa-lock"></i> No se puede eliminar ${tipo === 'perrito' ? 'a ' + esc(x.Nombre) : esc(nombre)}</h3>
+      <p class="caja-bloq">${motivo}</p>
+      <div class="pie"><button type="button" class="btn btn-sec" onclick="cerrarModal()">Entendido</button></div></div>`);
+    return;
+  }
+  abrirModal(`<div class="modal-elim"><h3><i class="fa-solid fa-triangle-exclamation"></i> ¿Eliminar ${tipo === 'perrito' ? 'a ' + esc(x.Nombre) : esc(nombre)}?</h3>
+    <p>${tipo === 'perrito' ? 'Se borrará de los catálogos de padrinos y de adopción, junto con sus fotos.' : 'Se borrará de Casos urgentes y de la página, junto con sus fotos.'}</p>
+    <p class="caja-elim">Esto <b>no se puede deshacer</b>. Los gastos y aportes que ya registraste se conservan con su nombre.</p>
+    <div class="error-form oculto" id="mErr"></div>
+    <div class="campo"><label>Para confirmar, escribe <b>ELIMINAR</b></label><input id="confElim" autocomplete="off"></div>
+    <div class="pie"><button type="button" class="btn btn-sec" onclick="cerrarModal()">Cancelar</button><button type="button" class="btn btn-elim" id="btnElim" disabled><i class="fa-solid fa-trash"></i> Eliminar</button></div></div>`);
+  $('confElim').oninput = () => $('btnElim').disabled = $('confElim').value.trim().toUpperCase() !== 'ELIMINAR';
+  $('confElim').focus();
+  $('btnElim').onclick = async () => {
+    try { await accion(tipo === 'perrito' ? 'eliminarPerrito' : 'eliminarCaso', { ID: id }); cerrarModal(); mostrar(E.vista); }
+    catch (err) { errModal(err.message); }
   };
 }
 
@@ -1454,6 +1626,7 @@ function vPerritosLista() {
             <button class="btn btn-sec btn-mini" title="Editar a ${esc(p.Nombre)}" aria-label="Editar" onclick="modalPerrito('${esc(p.ID)}')"><i class="fa-solid fa-pen"></i></button>
             ${enPadrinos(p) ? `<button class="btn btn-sec btn-mini" title="Copiar el enlace para apadrinar a ${esc(p.Nombre)}" onclick="copiarEnlace('https://jarabapatitas.com/perritos/?perrito=${encodeURIComponent(p.ID)}', 'Enlace para apadrinar a ${esc(p.Nombre)} copiado')"><i class="fa-solid fa-link"></i></button>` : ''}
             ${p.EnAdopcion === 'Sí' && p.Estado === 'Disponible' ? `<button class="btn btn-mini" style="background:#fff0dc;color:#a45d06" title="Copiar el enlace para adoptar a ${esc(p.Nombre)}" onclick="copiarEnlace('https://jarabapatitas.com/adopciones/?perrito=${encodeURIComponent(p.ID)}', 'Enlace para adoptar a ${esc(p.Nombre)} copiado')"><i class="fa-solid fa-house-chimney"></i></button>` : ''}
+            ${E.sesion.rol === 'Administrador' ? `<button class="btn btn-mini btn-borrar" title="Eliminar a ${esc(p.Nombre)}" aria-label="Eliminar" onclick="modalEliminar('perrito', '${esc(p.ID)}')"><i class="fa-solid fa-trash"></i></button>` : ''}
           </div>
         </div>
       </article>`).join('')}</div>`
@@ -2514,6 +2687,9 @@ async function demoApi(action, d) {
       if (k) Object.assign(k, datos); else D.casos.push({ ...datos, ID: id('CU'), FechaRegistro: D.hoy });
       return todo();
     }
+    case 'enviarCorreoPersonal': (D.correos = D.correos || []).push({ Fecha: D.hoy + ' 10:00', Tipo: 'Personal · ' + d.asunto, Correo: d.correo, Colaborador: '' }); return todo('Correo enviado (demo)');
+    case 'eliminarPerrito': D.perritos = D.perritos.filter(x => x.ID !== d.ID); return todo('Perrito eliminado (demo)');
+    case 'eliminarCaso': D.casos = D.casos.filter(x => x.ID !== d.ID); return todo('Caso eliminado (demo)');
     case 'eliminarVoluntario': D.voluntarios = D.voluntarios.filter(x => x.ID !== d.ID); return todo();
     case 'guardarAdopcion': {
       const a = D.adopciones.find(x => x.ID === d.ID); const antes = a.Estado;
