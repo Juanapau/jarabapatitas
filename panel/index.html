@@ -465,6 +465,7 @@ async function iniciar() {
   }
   try {
     const r = await api('estado');
+    if (r.ok === false) { $('msgCargandoAcceso').innerHTML = '<span style="color:var(--rojo)">El sistema respondió con un error: ' + esc(r.error || 'desconocido') + '</span>'; return; }
     $('msgCargandoAcceso').classList.add('oculto');
     $(r.hayUsuarios ? 'fLogin' : 'fPrimer').classList.remove('oculto');
     if (!API_URL) errorAcceso('Modo demostración: escribe cualquier usuario y contraseña (usa "consulta" para ver la vista de solo lectura).');
