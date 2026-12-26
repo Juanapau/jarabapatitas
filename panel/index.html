@@ -81,6 +81,14 @@ aside{width:236px;background:var(--esmeralda);color:#fff;display:flex;flex-direc
 .marca b{font-family:'Baloo 2';font-size:1.25rem;display:block;line-height:1}
 .marca small{opacity:.8;font-size:.75rem}
 nav{padding:10px 8px;flex:1}
+/* Computadora: el menú se desplaza solo cuando las opciones no caben en la pantalla */
+@media (min-width:861px){
+  nav{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.45) transparent}
+  nav::-webkit-scrollbar{width:8px}
+  nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.4);border-radius:8px}
+  nav::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.65)}
+  nav::-webkit-scrollbar-track{background:transparent}
+}
 nav button{width:100%;background:none;border:0;color:#fff;text-align:left;padding:11px 12px;border-radius:10px;font-weight:700;display:flex;gap:12px;align-items:center;opacity:.85}
 nav button i{width:20px;text-align:center}
 nav button:hover{background:rgba(255,255,255,.1);opacity:1}
